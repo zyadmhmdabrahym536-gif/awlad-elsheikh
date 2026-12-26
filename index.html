@@ -43,6 +43,7 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 </header>
 <main>
 <section id="shop">
+ <input id="search" placeholder="ابحث عن صنف... مثال: لمبة، سلك">
 <div id="cats"></div>
 <p id="status">بنحمّل البضاعة…</p>
 <div id="products" class="grid"></div>
@@ -272,5 +273,6 @@ setInterval(function(){
   });
 },800);
         </script>
+<script>document.getElementById("search").oninput=function(e){var q=e.target.value.trim();document.querySelectorAll("#products .card").forEach(function(c){c.style.display=c.textContent.includes(q)?"":"none"})}</script> 
 </body>
 </html>
