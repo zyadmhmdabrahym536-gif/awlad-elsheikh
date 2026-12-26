@@ -218,5 +218,55 @@ let m="أهلاً بحضرتك يا فندم، حضرتك خدت "+(inv?inv.desc
 window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(m));
 };
   </script>
+  <script>
+setInterval(function(){
+  var btns=[...document.querySelectorAll("button")];
+  var wa=btns.find(b=>b.textContent.includes("إرسال واتساب"));
+  if(wa && !wa.dataset.new){
+    var nb=wa.cloneNode(true); nb.dataset.new=1; wa.replaceWith(nb);
+    nb.onclick=function(){
+      if(!cur) return alert("اختار عميل الأول");
+      var invs=cur.invoices||[], pays=cur.payments||[];
+      var totalInv=0,totalPay=0,lines=[];
+      invs.forEach(function(v){
+        var a=Number(v.amount||v.total||v.price||0); totalInv+=a;
+        lines.push((v.items||v.description||v.desc||v.note||"فاتورة")+": "+a+" جنيه");
+      });
+      pays.forEach(function(p){ totalPay+=Number(p.amount||p.total||0); });
+      var msg="أهلاً بحضرتك يا فندم، كشف حسابك من محل أولاد الشيخ:\n"+
+        lines.join("\n")+
+        "\nإجمالي اللي خدته: "+totalInv+" جنيه"+
+        "\nاللي دفعته: "+totalPay+" جنيه"+
+        "\nالباقي عليك: "+(totalInv-totalPay)+" جنيه"+
+        "\nشكراً لحضرتك على التعامل معانا، محل أولاد الشيخ.";
+      var phone=String(cur.phone||"").replace(/\D/g,"");
+      if(phone.startsWith("0")) phone="20"+phone.slice(1);
+      window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
+    };
+  }
+  var detail=document.getElementById("detail");
+  if(!detail||!cur||detail.classList.contains("hidden")) return;
+  var sig=cur.id+"-"+(cur.invoices||[]).length+"-"+(cur.payments||[]).length;
+  var box=document.getElementById("delBox");
+  if(box && box.dataset.sig===sig) return;
+  if(!box){ box=document.createElement("div"); box.id="delBox"; detail.appendChild(box); }
+  box.dataset.sig=sig;
+  box.innerHTML="<hr><b>مسح حاجة قديمة:</b><br>";
+  (cur.invoices||[]).forEach(function(v){
+    var d=document.createElement("div");
+    d.textContent=(v.items||v.description||"فاتورة")+" - "+(v.amount||v.total||0)+" جنيه ";
+    var b=document.createElement("button"); b.textContent="امسح"; b.style.background="#c00"; b.style.color="#fff";
+    b.onclick=async function(){ if(confirm("تمسح الفاتورة دي؟")){ await db.from("invoices").delete().eq("id",v.id); location.reload(); } };
+    d.appendChild(b); box.appendChild(d);
+  });
+  (cur.payments||[]).forEach(function(p){
+    var d=document.createElement("div");
+    d.textContent="دفعة - "+(p.amount||0)+" جنيه ";
+    var b=document.createElement("button"); b.textContent="امسح"; b.style.background="#c00"; b.style.color="#fff";
+    b.onclick=async function(){ if(confirm("تمسح الدفعة دي؟")){ await db.from("payments").delete().eq("id",p.id); location.reload(); } };
+    d.appendChild(b); box.appendChild(d);
+  });
+},800);
+        </script>
 </body>
 </html>
