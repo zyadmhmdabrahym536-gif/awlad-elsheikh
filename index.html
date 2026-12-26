@@ -204,5 +204,19 @@ if(!error){e.target.reset();loadAccounts()}
 $("q").oninput=$("st").onchange=drawRows;
 drawCart();loadProducts();checkSession();
 </script>
+  <script>
+let wb=document.createElement("button");
+wb.textContent="إرسال واتساب للعميل";
+wb.style.cssText="background:#25D366;color:#fff;width:100%;margin:8px 0;padding:12px;border:0;border-radius:8px;font-size:16px";
+document.getElementById("detail").appendChild(wb);
+wb.onclick=()=>{
+if(!cur||!cur.phone){alert("اختر عميل عنده رقم الأول");return}
+let inv=(cur.invoices||[]).slice(-1)[0];
+let ph=String(cur.phone).replace(/\D/g,"");
+if(ph.startsWith("0"))ph="2"+ph;
+let m="أهلاً بحضرتك يا فندم، حضرتك خدت "+(inv?inv.description:"")+" بسعر "+(inv?inv.amount:0)+" جنيه، والباقي عليك "+due(cur)+" جنيه. شكراً لحضرتك على التعامل معانا، محل أولاد الشيخ.";
+window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(m));
+};
+  </script>
 </body>
 </html>
