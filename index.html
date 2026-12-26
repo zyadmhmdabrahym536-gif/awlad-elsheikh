@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أولاد الشيخ للأدوات الكهربائية</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:auto;max-width:900px;padding:14px;background:#f3f7f6;color:#17302d;font:16px/1.7 Tahoma,sans-serif}
+h1{color:#0f766e;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.card{background:#fff;border:1px solid #cfe0dc;border-radius:10px;padding:12px;margin-bottom:10px}
+.card span,.card b{display:block}
+button,.btn{font:inherit;background:#0f766e;color:#fff;border:1px solid #0f766e;border-radius:8px;padding:7px 14px;margin:3px;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:#fff;color:#0f766e}
+button.on{background:#0f766e;color:#fff}
+button.red{background:#b42318;border-color:#b42318}
+input,select{font:inherit;padding:8px;border:1px solid #9fbdb7;border-radius:8px;width:100%;margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;white-space:nowrap}
+th,td{border:1px solid #cfe0dc;padding:8px;text-align:right}
+tbody tr{cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://wartfjrwwkdndqqvlyzk.supabase.co";
+const SUPABASE_KEY="sb_publishable_3co9GApU-GCapQoGG2-uMA_SgqsG7iy";
+const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["01128672318","01224779562","01154991980","01157461658"]};
+</script>
+<header>
+<h1 id="shopName"></h1>
+<p>أدوات كهربائية، تأسيس وتشطيب شقق.</p>
+<p id="phones"></p>
+<button class="ghost on" data-tab="shop">المحل</button>
+<button class="ghost" data-tab="owner">دخول صاحب المحل</button>
+</header>
+<main>
+<section id="shop">
+<div id="cats"></div>
+<p id="status">بنحمّل البضاعة…</p>
+<div id="products" class="grid"></div>
+<div class="card"><b>قائمتك</b><div id="cart">فاضية.</div><a class="btn" id="wa" target="_blank" rel="noopener">تواصل مع المحل واتساب</a></div>
+</section>
+<section id="owner" hidden>
+<form id="login" class="card">
+<b>تسجيل دخول صاحب المحل</b>
+<input id="em" type="email" placeholder="الإيميل" required>
+<input id="pw" type="password" placeholder="كلمة السر" required>
+<button>دخول</button>
+<span id="loginMsg" role="status"></span>
+</form>
+<div id="panel" hidden>
+<button id="logout" class="ghost">خروج</button>
+<button class="ghost on" data-sub="goods">البضاعة</button>
+<button class="ghost" data-sub="accts">العملاء والحسابات</button>
+<div id="goods">
+<form id="addP" class="card">
+<b>إضافة بضاعة أو سابقة أعمال</b>
+<input name="c" placeholder="القسم (مثال: لمض وإضاءة)" required>
+<input name="n" placeholder="الاسم" required>
+<input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
+<label><input name="w" type="checkbox" style="width:auto"> دي سابقة أعمال</label>
+<button>إضافة</button>
+</form>
+<div id="ownerList"></div>
+<p id="gMsg" role="status"></p>
+</div>
+<div id="accts" hidden>
+<form id="newC" class="card">
+<b>عميل جديد</b>
+<input name="n" placeholder="الاسم" required>
+<input name="p" placeholder="رقم الهاتف" inputmode="tel" required>
+<button>إضافة</button>
+</form>
+<input id="q" placeholder="ابحث بالاسم أو الرقم">
+<select id="st"><option value="">كل العملاء</option><option value="due">آجل</option><option value="ok">خالص</option></select>
+<div class="scroll"><table>
+<thead><tr><th>العميل</th><th>الهاتف</th><th>المشتريات</th><th>المدفوع</th><th>المتبقي</th><th>الفواتير</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div id="detail" class="card" hidden>
+<h2 id="dName"></h2>
+<p id="dSum"></p>
+<ul id="log"></ul>
+<form id="inv"><input name="d" placeholder="أصناف الفاتورة" required><input name="a" type="number" min="0.01" step="0.01" placeholder="قيمة الفاتورة" required><button>إضافة فاتورة</button></form>
+<form id="pay"><input name="a" type="number" min="0.01" step="0.01" placeholder="مبلغ الدفعة" required><button>تسجيل دفعة</button></form>
+<p id="msg" role="status"></p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x??"";if(c)e.className=c;return e};
+const money=n=>Number(n).toLocaleString("ar-EG")+" ج.م";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+$("shopName").textContent=document.title=SHOP.name;
+SHOP.phones.forEach(p=>{const a=el("a",p);a.href="tel:"+p;a.dir="ltr";$("phones").append(a," | ")});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
+$("shop").hidden=b.dataset.tab!=="shop";$("owner").hidden=b.dataset.tab!=="owner";
+});
+const cart=new Set();let products=[],cat="";
+function drawCart(){
+$("cart").textContent=cart.size?[...cart].join("، "):"فاضية.";
+$("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم"+(cart.size?"، عايز أسأل عن: "+[...cart].join("، "):""));
+}
+function drawProducts(){
+$("cats").replaceChildren(...["",...new Set(products.map(p=>p.category))].map(c=>{
+const b=el("button",c||"الكل",c===cat?"ghost on":"ghost");b.onclick=()=>{cat=c;drawProducts()};return b}));
+$("products").replaceChildren(...products.filter(p=>!cat||p.category===cat).map(p=>{
+const c=el("div","","card");c.append(el("b",p.name),el("span",p.category));
+if(!p.is_work){
+c.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب"));
+const b=el("button",cart.has(p.name)?"شيل":"أضف للقائمة");
+b.onclick=()=>{cart.has(p.name)?cart.delete(p.name):cart.add(p.name);drawProducts();drawCart()};c.append(b);
+}else c.append(el("span","سابقة أعمال"));
+return c}));
+}
+async function loadProducts(){
+const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
+products=data;$("status").textContent=data.length?"":"مفيش بضاعة دلوقتي.";
+drawProducts();drawOwnerList();
+}
+async function checkSession(){
+const {data}=await db.auth.getSession();
+$("login").hidden=!!data.session;$("panel").hidden=!data.session;
+if(data.session)loadAccounts();
+}
+$("login").onsubmit=async e=>{
+e.preventDefault();
+const {error}=await db.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+$("loginMsg").textContent=error?"الإيميل أو كلمة السر غلط.":"";
+if(!error){$("pw").value="";checkSession()}
+};
+$("logout").onclick=async()=>{await db.auth.signOut();checkSession()};
+document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on",x===b));
+$("goods").hidden=b.dataset.sub!=="goods";$("accts").hidden=b.dataset.sub!=="accts";
+});
+function drawOwnerList(){
+$("ownerList").replaceChildren(...products.map(p=>{
+const d=el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")+" ","card");
+const del=el("button","امسح","red");
+del.onclick=async()=>{
+if(del.textContent==="امسح"){del.textContent="تأكيد المسح";return}
+const {error}=await db.from("products").delete().eq("id",p.id);
+$("gMsg").textContent=error?"المسح ما نجحش.":"اتمسح.";loadProducts();
+};
+d.append(del);return d}));
+}
+$("addP").onsubmit=async e=>{
+e.preventDefault();const f=e.target.elements;
+const {error}=await db.from("products").insert({category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked});
+$("gMsg").textContent=error?"الإضافة ما نجحتش، اتأكد إنك مسجل دخول.":"اتضافت.";
+if(!error){e.target.reset();loadProducts()}
+};
+let customers=[],cur=null;
+const sum=l=>(l||[]).reduce((s,x)=>s+Number(x.amount),0);
+const due=c=>Math.round((sum(c.invoices)-sum(c.payments))*100)/100;
+async function loadAccounts(){
+const {data,error}=await db.from("customers").select("*, invoices(*), payments(*)").order("created_at",{ascending:false});
+if(error){$("msg").textContent="تعذر تحميل الحسابات.";return}
+customers=data;drawRows();if(cur){cur=customers.find(c=>c.id===cur.id);if(cur)openC(cur)}
+}
+function drawRows(){
+const q=$("q").value.trim(),f=$("st").value;
+$("rows").replaceChildren(...customers.filter(c=>(c.name+c.phone).includes(q)&&(!f||(f==="due")===(due(c)>0))).map(c=>{
+const tr=el("tr");tr.tabIndex=0;
+[c.name,c.phone,money(sum(c.invoices)),money(sum(c.payments)),money(due(c)),c.invoices.length].forEach(v=>tr.append(el("td",v)));
+tr.onclick=()=>openC(c);tr.onkeydown=e=>{if(e.key==="Enter")openC(c)};return tr}));
+}
+function openC(c){
+cur=c;$("detail").hidden=false;$("msg").textContent="";
+$("dName").textContent=c.name;
+$("dSum").textContent="المتبقي: "+money(due(c))+(due(c)>0?" (آجل)":" (خالص)");
+const all=[...c.invoices.map(x=>({...x,l:"فاتورة: "+x.description})),...c.payments.map(x=>({...x,l:"دفعة"}))].sort((a,b)=>a.created_at.localeCompare(b.created_at));
+$("log").replaceChildren(...all.map(x=>el("li",x.created_at.slice(0,10)+" | "+x.l+" | "+money(x.amount))));
+}
+$("newC").onsubmit=async e=>{
+e.preventDefault();const f=e.target.elements;
+const {data,error}=await db.from("customers").insert({name:f.n.value.trim(),phone:f.p.value.trim()}).select().single();
+if(error){$("msg").textContent="الإضافة ما نجحتش.";return}
+e.target.reset();cur={id:data.id};loadAccounts();
+};
+$("inv").onsubmit=async e=>{
+e.preventDefault();const f=e.target.elements;
+const {error}=await db.from("invoices").insert({customer_id:cur.id,description:f.d.value.trim(),amount:+f.a.value});
+$("msg").textContent=error?"الفاتورة ما اتسجلتش.":"";
+if(!error){e.target.reset();loadAccounts()}
+};
+$("pay").onsubmit=async e=>{
+e.preventDefault();const a=+e.target.elements.a.value;
+if(a>due(cur)){$("msg").textContent="الدفعة أكبر من المتبقي.";return}
+const {error}=await db.from("payments").insert({customer_id:cur.id,amount:a});
+$("msg").textContent=error?"الدفعة ما اتسجلتش.":"";
+if(!error){e.target.reset();loadAccounts()}
+};
+$("q").oninput=$("st").onchange=drawRows;
+drawCart();loadProducts();checkSession();
+</script>
+</body>
+</html>
