@@ -126,10 +126,28 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
   ["shop","faults","owner"].forEach(id=>$(id).hidden=b.dataset.tab!==id);
 });
 
-const cart=new Set();let products=[],cat="";
+const cart=new Map();let products=[],cat="";
+function cartItems(){
+  return [...cart.entries()].map(([id,qty])=>({p:products.find(x=>x.id===id),qty})).filter(x=>x.p);
+}
 function drawCart(){
-  $("cart").textContent=cart.size?[...cart].join("، "):"فاضية.";
-  $("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم"+(cart.size?"، عايز أسأل عن: "+[...cart].join("، "):""));
+  const items=cartItems();
+  if(!items.length){
+    $("cart").textContent="فاضية.";
+    $("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم");
+    return;
+  }
+  let total=0,unknown=false;
+  const lines=items.map(({p,qty})=>{
+    if(Number(p.price)){total+=Number(p.price)*qty;return p.name+" × "+qty+" = "+money(Number(p.price)*qty)}
+    unknown=true;return p.name+" × "+qty+" (السعر عند الطلب)";
+  });
+  $("cart").replaceChildren(...lines.map(l=>el("div",l)),el("b","الإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":"")));
+  $("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم، عايز أطلب:\n"+lines.join("\n")+"\nالإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":""));
+}
+function setQty(p,qty){
+  if(qty<=0)cart.delete(p.id);else cart.set(p.id,qty);
+  drawProducts();drawCart();
 }
 function drawProducts(){
   $("cats").replaceChildren(...["",...new Set(products.map(p=>p.category))].map(c=>{
@@ -138,8 +156,15 @@ function drawProducts(){
     const c=el("div","","card");c.append(el("b",p.name),el("span",p.category));
     if(!p.is_work){
       c.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب"));
-      const b=el("button",cart.has(p.name)?"شيل":"أضف للقائمة");
-      b.onclick=()=>{cart.has(p.name)?cart.delete(p.name):cart.add(p.name);drawProducts();drawCart()};c.append(b);
+      const qty=cart.get(p.id)||0;
+      if(!qty){
+        const b=el("button","أضف للقائمة");b.onclick=()=>setQty(p,1);c.append(b);
+      }else{
+        const minus=el("button","-");minus.onclick=()=>setQty(p,qty-1);
+        const plus=el("button","+");plus.onclick=()=>setQty(p,qty+1);
+        const cancel=el("button","إلغاء","red");cancel.onclick=()=>setQty(p,0);
+        c.append(minus,el("span","العدد: "+qty),plus,cancel);
+      }
     }else c.append(el("span","سابقة أعمال"));
     return c}));
 }
@@ -147,7 +172,7 @@ async function loadProducts(){
   const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
   if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
   products=data;$("status").textContent=data.length?"":"مفيش بضاعة دلوقتي.";
-  drawProducts();drawOwnerList();
+  drawProducts();drawCart();drawOwnerList();
 }
 
 $("sendFault").onclick=()=>{
