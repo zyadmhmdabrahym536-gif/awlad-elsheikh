@@ -35,6 +35,8 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
   <h1 id="shopName"></h1>
   <p>أدوات كهربائية، تأسيس وتشطيب شقق.</p>
   <p id="phones"></p>
+  <button id="shareApp">مشاركة التطبيق</button>
+  <p id="shareMsg" role="status"></p>
   <button class="ghost on" data-tab="shop">المحل</button>
   <button class="ghost" data-tab="faults">الأعطال والصنايعية</button>
   <button class="ghost" data-tab="owner">دخول صاحب المحل</button>
@@ -42,6 +44,7 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 
 <main>
 <section id="shop">
+  <input id="search" placeholder="ابحث عن منتج">
   <div id="cats"></div>
   <p id="status">بنحمّل البضاعة…</p>
   <div id="products" class="grid"></div>
@@ -121,6 +124,15 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 $("shopName").textContent=document.title=SHOP.name;
 SHOP.phones.forEach(p=>{const a=el("a",p);a.href="tel:"+p;a.dir="ltr";$("phones").append(a," | ")});
 
+$("shareApp").onclick=async()=>{
+  const data={title:SHOP.name,text:"تطبيق "+SHOP.name+" للأدوات الكهربائية",url:location.href};
+  if(navigator.share){try{await navigator.share(data)}catch(e){}}
+  else{
+    try{await navigator.clipboard.writeText(location.href);$("shareMsg").textContent="اتنسخ لينك التطبيق، الصقه وابعه لأي حد."}
+    catch(e){$("shareMsg").textContent=location.href}
+  }
+};
+
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
   ["shop","faults","owner"].forEach(id=>$(id).hidden=b.dataset.tab!==id);
@@ -150,9 +162,11 @@ function setQty(p,qty){
   drawProducts();drawCart();
 }
 function drawProducts(){
+  const word=$("search").value.trim();
   $("cats").replaceChildren(...["",...new Set(products.map(p=>p.category))].map(c=>{
     const b=el("button",c||"الكل",c===cat?"ghost on":"ghost");b.onclick=()=>{cat=c;drawProducts()};return b}));
-  $("products").replaceChildren(...products.filter(p=>!cat||p.category===cat).map(p=>{
+  const shown=products.filter(p=>(!cat||p.category===cat)&&(!word||(p.name+" "+p.category).includes(word)));
+  $("products").replaceChildren(...shown.map(p=>{
     const c=el("div","","card");c.append(el("b",p.name),el("span",p.category));
     if(!p.is_work){
       c.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب"));
@@ -167,7 +181,9 @@ function drawProducts(){
       }
     }else c.append(el("span","سابقة أعمال"));
     return c}));
+  if(products.length&&!shown.length)$("products").append(el("p","مفيش منتج بالاسم ده."));
 }
+$("search").oninput=drawProducts;
 async function loadProducts(){
   const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
   if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
