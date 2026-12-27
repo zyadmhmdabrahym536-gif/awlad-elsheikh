@@ -24,6 +24,46 @@ tbody tr{cursor:pointer}
 </style>
 </head>
 <body>
+<!-- Thunder Intro -->
+<style>
+#thunderIntro{position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Arial,sans-serif;cursor:pointer;transition:opacity .6s}
+#thunderIntro.hide{opacity:0;pointer-events:none}
+#bolt{width:90px;filter:drop-shadow(0 0 18px #ffe600);opacity:.25}
+#thunderIntro h1{margin:18px 0 8px;font-size:34px;color:#fff}
+#thunderIntro p{margin:0;color:#ddd;font-size:17px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+#thunderIntro.strike{animation:flash .18s 3,shake .5s}
+#thunderIntro.strike #bolt{opacity:1}
+@keyframes flash{50%{background:#cfd8ff}}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+</style>
+<div id="thunderIntro">
+<svg id="bolt" viewBox="0 0 100 220"><polygon points="58,0 18,118 44,118 30,220 88,82 58,82" fill="#ffe600" stroke="#fff" stroke-width="3"/></svg>
+<h1>أولاد الشيخ</h1>
+<p>اضغط للدخول ⚡</p>
+</div>
+<script>
+document.getElementById('thunderIntro').onclick=function(){
+var intro=this;intro.classList.add('strike');
+if(navigator.vibrate)navigator.vibrate([80,40,160]);
+try{
+var ctx=new (window.AudioContext||window.webkitAudioContext)();
+var dur=2.2,buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
+var d=buf.getChannelData(0),last=0;
+for(var i=0;i<d.length;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5*(1-i/d.length);}
+var src=ctx.createBufferSource();src.buffer=buf;
+var f=ctx.createBiquadFilter();f.type='lowpass';
+f.frequency.setValueAtTime(900,ctx.currentTime);
+f.frequency.exponentialRampToValueAtTime(60,ctx.currentTime+dur);
+var g=ctx.createGain();g.gain.setValueAtTime(1,ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+src.connect(f);f.connect(g);g.connect(ctx.destination);src.start();
+}catch(e){}
+setTimeout(function(){intro.classList.add('hide');},1700);
+setTimeout(function(){intro.remove();},2400);
+};
+</script>
+<!-- End Thunder Intro -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://wartfjrwwkdndqqvlyzk.supabase.co";
