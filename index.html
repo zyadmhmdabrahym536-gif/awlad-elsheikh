@@ -306,6 +306,34 @@ $("pay").onsubmit=async e=>{
 $("q").oninput=$("st").onchange=drawRows;
 
 drawCart();loadProducts();checkSession();
+  (async()=>{
+let vid=localStorage.getItem("vid");
+if(!vid){vid=Math.random().toString(36).slice(2);
+localStorage.setItem("vid",vid)}
+if(!sessionStorage.getItem("visited")){
+sessionStorage.setItem("visited","1");
+await db.from("page_visits").insert(
+{visitor_id:vid,page:location.pathname})}
+let box=document.createElement("div");
+box.style.cssText="position:fixed;bottom:12px;inset-inline-start:12px;background:#0f766e;color:#fff;padding:8px 12px;border-radius:10px;z-index:9999;font-weight:bold;display:none";
+document.body.appendChild(box);
+let online=0,today=0;
+function show(){box.textContent=
+"زيارات النهاردة: "+today+" | فاتح دلوقتي: "+online}
+let ch=db.channel("online-visitors",
+{config:{presence:{key:vid}}});
+ch.on("presence",{event:"sync"},()=>{
+online=Object.keys(ch.presenceState()).length;show()});
+ch.subscribe(async s=>{
+if(s==="SUBSCRIBED")await ch.track({at:Date.now()})});
+let {data:{session}}=await db.auth.getSession();
+if(session){box.style.display="block";
+let d=new Date();d.setHours(0,0,0,0);
+let r=await db.from("page_visits")
+.select("id",{count:"exact",head:true})
+.gte("created_at",d.toISOString());
+today=r.count||0;show()}
+})();
 </script>
 </body>
 </html>
