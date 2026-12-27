@@ -78,12 +78,13 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 
     <div id="goods">
       <form id="addP" class="card">
-        <b>إضافة بضاعة أو سابقة أعمال</b>
+        <b id="addTitle">إضافة بضاعة أو سابقة أعمال</b>
         <input name="c" placeholder="القسم (مثال: لمض وإضاءة)" required>
         <input name="n" placeholder="الاسم" required>
         <input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
         <label><input name="w" type="checkbox" style="width:auto"> دي سابقة أعمال</label>
-        <button>إضافة</button>
+        <button id="addBtn">إضافة</button>
+        <button type="button" id="cancelEdit" class="ghost" hidden>إلغاء التعديل</button>
       </form>
       <div id="ownerList"></div>
       <p id="gMsg" role="status"></p>
@@ -223,22 +224,42 @@ document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{
   $("goods").hidden=b.dataset.sub!=="goods";$("accts").hidden=b.dataset.sub!=="accts";
 });
 
+let editId=null;
+function stopEdit(){
+  editId=null;$("addP").reset();
+  $("addTitle").textContent="إضافة بضاعة أو سابقة أعمال";
+  $("addBtn").textContent="إضافة";$("cancelEdit").hidden=true;
+}
+$("cancelEdit").onclick=stopEdit;
 function drawOwnerList(){
   $("ownerList").replaceChildren(...products.map(p=>{
     const d=el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")+" ","card");
+    const edit=el("button","تعديل","ghost");
+    edit.onclick=()=>{
+      editId=p.id;const f=$("addP").elements;
+      f.c.value=p.category;f.n.value=p.name;f.p.value=p.price;f.w.checked=p.is_work;
+      $("addTitle").textContent="تعديل: "+p.name;
+      $("addBtn").textContent="حفظ التعديل";$("cancelEdit").hidden=false;
+      $("addP").scrollIntoView({behavior:"smooth"});
+    };
     const del=el("button","امسح","red");
     del.onclick=async()=>{
       if(del.textContent==="امسح"){del.textContent="تأكيد المسح";return}
       const {error}=await db.from("products").delete().eq("id",p.id);
-      $("gMsg").textContent=error?"المسح ما نجحش.":"اتمسح.";loadProducts();
+      $("gMsg").textContent=error?"المسح ما نجحش.":"اتمسح.";
+      if(editId===p.id)stopEdit();
+      loadProducts();
     };
-    d.append(del);return d}));
+    d.append(edit,del);return d}));
 }
 $("addP").onsubmit=async e=>{
   e.preventDefault();const f=e.target.elements;
-  const {error}=await db.from("products").insert({category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked});
-  $("gMsg").textContent=error?"الإضافة ما نجحتش، اتأكد إنك مسجل دخول.":"اتضافت.";
-  if(!error){e.target.reset();loadProducts()}
+  const row={category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked};
+  const {error}=editId
+    ?await db.from("products").update(row).eq("id",editId)
+    :await db.from("products").insert(row);
+  $("gMsg").textContent=error?(editId?"التعديل ما نجحش، اتأكد إنك مسجل دخول.":"الإضافة ما نجحتش، اتأكد إنك مسجل دخول."):(editId?"اتعدل.":"اتضافت.");
+  if(!error){stopEdit();loadProducts()}
 };
 
 let customers=[],cur=null;
