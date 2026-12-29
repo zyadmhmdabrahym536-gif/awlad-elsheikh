@@ -364,7 +364,19 @@ $("addP").onsubmit=async e=>{
 let customers=[],cur=null;
 const sum=l=>(l||[]).reduce((s,x)=>s+Number(x.amount),0);
 const due=c=>Math.round((sum(c.invoices)-sum(c.payments))*100)/100;
-const invPaid=(c,inv)=>sum((c.payments||[]).filter(p=>p.invoice_id===inv.id));
+function invoicePaidMap(c){
+  let pool=sum(c.payments);
+  const map={};
+  [...(c.invoices||[])]
+    .sort((a,b)=>a.created_at.localeCompare(b.created_at))
+    .forEach(inv=>{
+      const paid=Math.min(Number(inv.amount),Math.max(pool,0));
+      map[inv.id]=paid;
+      pool-=paid;
+    });
+  return map;
+}
+const invPaid=(c,inv)=>invoicePaidMap(c)[inv.id]||0;
 const invDue=(c,inv)=>Math.round((Number(inv.amount)-invPaid(c,inv))*100)/100;
 const waNumber=phone=>{
   let n=String(phone).replace(/\D/g,"");
@@ -446,7 +458,6 @@ function openC(c){
     const del=el("button","مسح الفاتورة","red");
     del.onclick=async()=>{
       if(del.textContent==="مسح الفاتورة"){del.textContent="تأكيد المسح";return}
-      await db.from("payments").delete().eq("invoice_id",inv.id);
       const {error}=await db.from("invoices").delete().eq("id",inv.id);
       $("msg").textContent=error?"المسح ما نجحش.":"اتمسحت الفاتورة.";
       loadAccounts();
@@ -519,7 +530,7 @@ function calcInvoice(){
   const total=invoiceTotal();
   const paid=+$("invForm").elements.paid.value||0;
   $("invTotal").textContent="الإجمالي: "+money(total);
-  $("invLeft").textContent=paid>=total&&total>0?"كاش، الفاتورة خالصة.":"المتبقي آجل: "+money(Math.max(total-paid,0));
+  $("invLeft").textContent=paid>=total&&total>0?"كاش، الفاتورة خالصة.":"المدفوع: "+money(paid)+" | المتبقي آجل: "+money(Math.max(total-paid,0));
 }
 $("invForm").elements.paid.oninput=calcInvoice;
 $("cashBtn").onclick=()=>{
@@ -532,14 +543,13 @@ $("invForm").onsubmit=async e=>{
   const paid=Math.min(+e.target.elements.paid.value||0,total);
   if(!items.length||total<=0){$("msg").textContent="اكتب صنف واحد على الأقل بسعره.";return}
   const description=items.map(it=>it.name+" × "+it.qty).join("، ");
-  const {data,error}=await db.from("invoices")
-    .insert({customer_id:cur.id,description,amount:total,items})
-    .select().single();
+  const {error}=await db.from("invoices")
+    .insert({customer_id:cur.id,description,amount:total,items});
   if(error){$("msg").textContent="الفاتورة ما اتسجلتش.";return}
   if(paid>0){
     const {error:e2}=await db.from("payments")
-      .insert({customer_id:cur.id,amount:paid,invoice_id:data.id,note:paid>=total?"كاش":"دفعة من فاتورة"});
-    if(e2)$("msg").textContent="الفاتورة اتسجلت بس الدفعة ما اتسجلتش.";
+      .insert({customer_id:cur.id,amount:paid,note:paid>=total?"كاش":"دفعة من فاتورة"});
+    if(e2){$("msg").textContent="الفاتورة اتسجلت بس الدفعة ما اتسجلتش، سجلها من زرار دفعة.";loadAccounts();return}
   }
   $("msg").textContent=paid>=total?"اتسجلت كاش وخالصة.":"اتسجلت، المدفوع "+money(paid)+" والمتبقي آجل "+money(total-paid)+".";
   $("itemRows").replaceChildren();
