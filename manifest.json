@@ -1,23 +1,21 @@
 {
-  "name": "أولاد الشيخ",
+  "name": "أولاد الشيخ للأدوات الكهربائية",
   "short_name": "أولاد الشيخ",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
-  "background_color": "#f3f7f6",
+  "background_color": "#ffffff",
   "theme_color": "#0f766e",
-  "dir": "rtl",
-  "lang": "ar",
   "icons": [
     {
-      "src": "https://img.icons8.com/color/512/lightning-bolt.png",
-      "sizes": "512x512",
+      "src": "icon.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://img.icons8.com/color/192/lightning-bolt.png",
-      "sizes": "192x192",
+      "src": "icon.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
