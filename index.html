@@ -79,10 +79,10 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 <button class="ghost on" data-sub="goods">البضاعة</button>
 <button class="ghost" data-sub="accts">الكاشير والحسابات</button>
 <div id="goods">
-<div class="card"><b>أقسام المحل</b><div id="ownerCats"></div><p id="catMsg" role="status"></p></div>
 <form id="addP" class="card">
 <b id="addTitle">إضافة بضاعة أو سابقة أعمال</b>
-<input name="c" placeholder="القسم (مثال: لمض وإضاءة)" required>
+<datalist id="categoryNames"></datalist>
+<input name="c" list="categoryNames" placeholder="القسم، اختار موجود أو اكتب قسم جديد" required>
 <input name="n" placeholder="الاسم" required>
 <input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
 <label>صورة المنتج أو الشغل<input name="img" type="file" accept="image/*"></label>
@@ -94,6 +94,7 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 <input id="ownerSearch" placeholder="ابحث في بضاعتك">
 <div id="ownerList"></div>
 <p id="gMsg" role="status"></p>
+<div class="card"><b>تعديل الأقسام وحذفها</b><div id="ownerCats"></div><p id="catMsg" role="status"></p></div>
 </div>
 <div id="accts" hidden>
 <div class="card">
@@ -207,6 +208,7 @@ if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي،
 products=data;$("status").textContent=data.length?"":"مفيش بضاعة دلوقتي.";
 if(cat&&!products.some(p=>p.category===cat))cat="";
 $("productNames").replaceChildren(...products.filter(p=>!p.is_work).map(p=>{const o=el("option");o.value=p.name;return o}));
+$("categoryNames").replaceChildren(...[...new Set(products.map(p=>p.category))].map(c=>{const o=el("option");o.value=c;return o}));
 drawProducts();drawCart();drawOwnerList();drawOwnerCats();
 }
 $("sendFault").onclick=()=>{
@@ -269,7 +271,16 @@ btn.disabled=false;
 $("catMsg").textContent=error?"التغيير ما نجحش.":"اتغير القسم إلى "+newName+".";
 if(!error){if(cat===oldName)cat=newName;loadProducts()}
 };
-d.append(input,btn);return d;
+const del=el("button","مسح القسم","red");
+del.onclick=async()=>{
+if(del.textContent==="مسح القسم"){del.textContent="تأكيد مسح القسم وكل اللي فيه ("+count+" صنف)";return}
+del.disabled=true;
+const {error}=await db.from("products").delete().eq("category",oldName);
+del.disabled=false;
+$("catMsg").textContent=error?"مسح القسم ما نجحش.":"اتمسح قسم "+oldName+" وكل اللي فيه.";
+if(!error){if(cat===oldName)cat="";loadProducts()}
+};
+d.append(input,btn,del);return d;
 }));
 }
 $("ownerSearch").oninput=()=>drawOwnerList();
