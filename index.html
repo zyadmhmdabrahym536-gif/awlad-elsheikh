@@ -27,10 +27,7 @@ table{width:100%;border-collapse:collapse;background:#fff}
 th,td{border:1px solid #cfe0dc;padding:7px;text-align:right}
 [hidden]{display:none!important}
 #printArea{display:none}
-@media print{
-  body>*{display:none!important}
-  #printArea{display:block!important;color:#000}
-}
+@media print{body>*{display:none!important}#printArea{display:block!important;color:#000}}
 </style>
 </head>
 <body>
@@ -42,137 +39,122 @@ const SUPABASE_KEY="sb_publishable_3co9GApU-GCapQoGG2-uMA_SgqsG7iy";
 const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["01128672318","01224779562","01154991980","01157461658"]};
 </script>
 <header>
-  <h1 id="shopName"></h1>
-  <p>أدوات كهربائية، تأسيس وتشطيب شقق.</p>
-  <p id="phones"></p>
-  <button id="shareApp">مشاركة التطبيق</button>
-  <p id="shareMsg" role="status"></p>
-  <button class="ghost on" data-tab="shop">المحل</button>
-  <button class="ghost" data-tab="faults">الأعطال والصنايعية</button>
-  <button class="ghost" data-tab="owner">دخول صاحب المحل</button>
+<h1 id="shopName"></h1>
+<p>أدوات كهربائية، تأسيس وتشطيب شقق.</p>
+<p id="phones"></p>
+<button id="shareApp">مشاركة التطبيق</button>
+<p id="shareMsg" role="status"></p>
+<button class="ghost on" data-tab="shop">المحل</button>
+<button class="ghost" data-tab="faults">الأعطال والصنايعية</button>
+<button class="ghost" data-tab="owner">دخول صاحب المحل</button>
 </header>
 <main>
 <section id="shop">
-  <input id="search" placeholder="ابحث عن منتج">
-  <div id="cats"></div>
-  <p id="status">بنحمّل البضاعة…</p>
-  <div id="products" class="grid"></div>
-  <div class="card"><b>قائمتك</b><div id="cart">فاضية.</div><a class="btn" id="wa" target="_blank" rel="noopener">تواصل مع المحل واتساب</a></div>
+<input id="search" placeholder="ابحث عن منتج">
+<div id="cats"></div>
+<p id="status">بنحمّل البضاعة…</p>
+<div id="products" class="grid"></div>
+<div class="card"><b>قائمتك</b><div id="cart">فاضية.</div><a class="btn" id="wa" target="_blank" rel="noopener">تواصل مع المحل واتساب</a></div>
 </section>
-
 <section id="faults" hidden>
-  <div class="card">
-    <b>عندك عطل ومحتاج صنايعي؟</b>
-    <p>اكتب العطل، وهنبعت موقعك معاه على واتساب عشان نوصلّك بسرعة.</p>
-    <input id="faultName" placeholder="اسمك">
-    <input id="fault" placeholder="اكتب العطل (مثال: النور بيقطع في الصالة)">
-    <button id="sendFault">ابعت العطل وموقعي واتساب</button>
-    <p id="faultMsg" role="status"></p>
-  </div>
+<div class="card">
+<b>عندك عطل ومحتاج صنايعي؟</b>
+<p>اكتب العطل، وهنبعت موقعك معاه على واتساب عشان نوصلّك بسرعة.</p>
+<input id="faultName" placeholder="اسمك">
+<input id="fault" placeholder="اكتب العطل (مثال: النور بيقطع في الصالة)">
+<button id="sendFault">ابعت العطل وموقعي واتساب</button>
+<p id="faultMsg" role="status"></p>
+</div>
 </section>
-
 <section id="owner" hidden>
-  <form id="login" class="card">
-    <b>تسجيل دخول صاحب المحل</b>
-    <input id="em" type="email" placeholder="الإيميل" required>
-    <input id="pw" type="password" placeholder="كلمة السر" required>
-    <button>دخول</button>
-    <span id="loginMsg" role="status"></span>
-  </form>
-
-  <div id="panel" hidden>
-    <button id="logout" class="ghost">خروج</button>
-    <button class="ghost on" data-sub="goods">البضاعة</button>
-    <button class="ghost" data-sub="accts">الكاشير والحسابات</button>
-
-    <div id="goods">
-      <div class="card">
-        <b>أقسام المحل</b>
-        <div id="ownerCats"></div>
-        <p id="catMsg" role="status"></p>
-      </div>
-      <form id="addP" class="card">
-        <b id="addTitle">إضافة بضاعة أو سابقة أعمال</b>
-        <input name="c" placeholder="القسم (مثال: لمض وإضاءة)" required>
-        <input name="n" placeholder="الاسم" required>
-        <input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
-        <label>صورة المنتج أو الشغل<input name="img" type="file" accept="image/*"></label>
-        <img id="imgPreview" class="thumb" alt="" hidden>
-        <label><input name="w" type="checkbox" style="width:auto"> دي سابقة أعمال</label>
-        <button id="addBtn">إضافة</button>
-        <button type="button" id="cancelEdit" class="ghost" hidden>إلغاء التعديل</button>
-      </form>
-      <input id="ownerSearch" placeholder="ابحث في بضاعتك">
-      <div id="ownerList"></div>
-      <p id="gMsg" role="status"></p>
-    </div>
-
-    <div id="accts" hidden>
-      <div class="card">
-        <span>إجمالي الآجل اللي ليك بره</span>
-        <span class="bigNum due" id="totalDue">0 ج.م</span>
-        <span id="dueCount"></span>
-      </div>
-      <form id="newC" class="card">
-        <b>عميل جديد</b>
-        <input name="n" placeholder="الاسم" required>
-        <input name="p" placeholder="رقم الهاتف" inputmode="tel" required>
-        <button class="big">+ إضافة عميل</button>
-        <p id="newCMsg" role="status"></p>
-      </form>
-      <input id="q" placeholder="ابحث بالاسم أو الرقم">
-      <select id="st">
-        <option value="">كل العملاء</option>
-        <option value="due">اللي عليهم فلوس</option>
-        <option value="ok">الخالصين</option>
-      </select>
-      <div id="customerList"></div>
-
-      <div id="detail" class="card" hidden>
-        <h2 id="dName"></h2>
-        <p id="dPhone"></p>
-        <a class="btn" id="callBtn">اتصال</a>
-        <a class="btn" id="waBtn" target="_blank" rel="noopener">واتساب</a>
-        <button id="delCustomer" class="red">مسح العميل</button>
-        <span>المتبقي عليه</span>
-        <span class="bigNum" id="dDue"></span>
-
-        <div>
-          <button class="big" data-act="inv">فاتورة جديدة</button>
-          <button class="big" data-act="pay">دفعة</button>
-          <button class="big ghost" id="stmtWa">كشف حساب واتساب</button>
-          <button class="big ghost" id="stmtPdf">كشف حساب PDF</button>
-        </div>
-
-        <form id="invForm" class="card" hidden>
-          <b>فاتورة جديدة</b>
-          <datalist id="productNames"></datalist>
-          <div id="itemRows"></div>
-          <button type="button" id="addRow" class="ghost">+ صنف تاني</button>
-          <span class="bigNum" id="invTotal">الإجمالي: 0 ج.م</span>
-          <label>دفع كام دلوقتي؟<input name="paid" type="number" min="0" step="0.01" value="0"></label>
-          <button type="button" id="cashBtn" class="ghost">كاش، دفع كله</button>
-          <span id="invLeft"></span>
-          <button class="big">حفظ الفاتورة</button>
-        </form>
-
-        <form id="payForm" class="card" hidden>
-          <b>تسجيل دفعة</b>
-          <input name="a" type="number" min="0.01" step="0.01" placeholder="مبلغ الدفعة" required>
-          <button class="big">تسجيل الدفعة</button>
-        </form>
-
-        <p id="msg" role="status"></p>
-        <h3>فواتيره</h3>
-        <div id="invoiceList"></div>
-        <h3>دفعاته</h3>
-        <div id="paymentList"></div>
-      </div>
-    </div>
-  </div>
+<form id="login" class="card">
+<b>تسجيل دخول صاحب المحل</b>
+<input id="em" type="email" placeholder="الإيميل" required>
+<input id="pw" type="password" placeholder="كلمة السر" required>
+<button>دخول</button>
+<span id="loginMsg" role="status"></span>
+</form>
+<div id="panel" hidden>
+<button id="logout" class="ghost">خروج</button>
+<button class="ghost on" data-sub="goods">البضاعة</button>
+<button class="ghost" data-sub="accts">الكاشير والحسابات</button>
+<div id="goods">
+<div class="card"><b>أقسام المحل</b><div id="ownerCats"></div><p id="catMsg" role="status"></p></div>
+<form id="addP" class="card">
+<b id="addTitle">إضافة بضاعة أو سابقة أعمال</b>
+<input name="c" placeholder="القسم (مثال: لمض وإضاءة)" required>
+<input name="n" placeholder="الاسم" required>
+<input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
+<label>صورة المنتج أو الشغل<input name="img" type="file" accept="image/*"></label>
+<img id="imgPreview" class="thumb" alt="" hidden>
+<label><input name="w" type="checkbox" style="width:auto"> دي سابقة أعمال</label>
+<button id="addBtn">إضافة</button>
+<button type="button" id="cancelEdit" class="ghost" hidden>إلغاء التعديل</button>
+</form>
+<input id="ownerSearch" placeholder="ابحث في بضاعتك">
+<div id="ownerList"></div>
+<p id="gMsg" role="status"></p>
+</div>
+<div id="accts" hidden>
+<div class="card">
+<span>إجمالي الآجل اللي ليك بره</span>
+<span class="bigNum due" id="totalDue">0 ج.م</span>
+<span id="dueCount"></span>
+</div>
+<form id="newC" class="card">
+<b>عميل جديد</b>
+<input name="n" placeholder="الاسم" required>
+<input name="p" placeholder="رقم الهاتف" inputmode="tel" required>
+<button class="big">+ إضافة عميل</button>
+<p id="newCMsg" role="status"></p>
+</form>
+<input id="q" placeholder="ابحث بالاسم أو الرقم">
+<select id="st">
+<option value="">كل العملاء</option>
+<option value="due">اللي عليهم فلوس</option>
+<option value="ok">الخالصين</option>
+</select>
+<div id="customerList"></div>
+<div id="detail" class="card" hidden>
+<h2 id="dName"></h2>
+<p id="dPhone"></p>
+<a class="btn" id="callBtn">اتصال</a>
+<a class="btn" id="waBtn" target="_blank" rel="noopener">واتساب</a>
+<button id="delCustomer" class="red">مسح العميل</button>
+<span>إجمالي الآجل اللي على العميل</span>
+<span class="bigNum" id="dDue"></span>
+<div>
+<button class="big" data-act="inv">فاتورة جديدة</button>
+<button class="big" data-act="pay">دفعة عامة</button>
+<button class="big ghost" id="stmtWa">كشف حساب واتساب</button>
+<button class="big ghost" id="stmtPdf">كشف حساب PDF</button>
+</div>
+<form id="invForm" class="card" hidden>
+<b>فاتورة جديدة</b>
+<datalist id="productNames"></datalist>
+<div id="itemRows"></div>
+<button type="button" id="addRow" class="ghost">+ صنف تاني</button>
+<span class="bigNum" id="invTotal">الإجمالي: 0 ج.م</span>
+<label>دفع كام دلوقتي؟<input name="paid" type="number" min="0" step="0.01" value="0"></label>
+<button type="button" id="cashBtn" class="ghost">كاش، دفع كله</button>
+<span id="invLeft"></span>
+<button class="big">حفظ الفاتورة</button>
+</form>
+<form id="payForm" class="card" hidden>
+<b>دفعة عامة على الحساب</b>
+<input name="a" type="number" min="0.01" step="0.01" placeholder="مبلغ الدفعة" required>
+<button class="big">تسجيل الدفعة</button>
+</form>
+<p id="msg" role="status"></p>
+<h3>فواتيره، كل فاتورة لوحدها</h3>
+<div id="invoiceList"></div>
+<h3>دفعاته</h3>
+<div id="paymentList"></div>
+</div>
+</div>
+</div>
 </section>
 </main>
-
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x??"";if(c)e.className=c;return e};
@@ -180,432 +162,413 @@ const money=n=>Number(n||0).toLocaleString("ar-EG")+" ج.م";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 $("shopName").textContent=document.title=SHOP.name;
 SHOP.phones.forEach(p=>{const a=el("a",p);a.href="tel:"+p;a.dir="ltr";$("phones").append(a," | ")});
-
 $("shareApp").onclick=async()=>{
-  const data={title:SHOP.name,text:"تطبيق "+SHOP.name+" للأدوات الكهربائية",url:location.href};
-  if(navigator.share){try{await navigator.share(data)}catch(e){}}
-  else{
-    try{await navigator.clipboard.writeText(location.href);$("shareMsg").textContent="اتنسخ لينك التطبيق، الصقه وابعه لأي حد."}
-    catch(e){$("shareMsg").textContent=location.href}
-  }
+const data={title:SHOP.name,text:"تطبيق "+SHOP.name+" للأدوات الكهربائية",url:location.href};
+if(navigator.share){try{await navigator.share(data)}catch(e){}}
+else{try{await navigator.clipboard.writeText(location.href);$("shareMsg").textContent="اتنسخ لينك التطبيق، الصقه وابعه لأي حد."}catch(e){$("shareMsg").textContent=location.href}}
 };
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
-  ["shop","faults","owner"].forEach(id=>$(id).hidden=b.dataset.tab!==id);
+document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
+["shop","faults","owner"].forEach(id=>$(id).hidden=b.dataset.tab!==id);
 });
-
-/* ===== المحل ===== */
 const cart=new Map();let products=[],cat="";
 function cartItems(){return [...cart.entries()].map(([id,qty])=>({p:products.find(x=>x.id===id),qty})).filter(x=>x.p)}
 function drawCart(){
-  const items=cartItems();
-  if(!items.length){$("cart").textContent="فاضية.";$("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم");return}
-  let total=0,unknown=false;
-  const lines=items.map(({p,qty})=>{
-    if(Number(p.price)){total+=Number(p.price)*qty;return p.name+" × "+qty+" = "+money(Number(p.price)*qty)}
-    unknown=true;return p.name+" × "+qty+" (السعر عند الطلب)";
-  });
-  $("cart").replaceChildren(...lines.map(l=>el("div",l)),el("b","الإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":"")));
-  $("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم، عايز أطلب:\n"+lines.join("\n")+"\nالإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":""));
+const items=cartItems();
+if(!items.length){$("cart").textContent="فاضية.";$("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم");return}
+let total=0,unknown=false;
+const lines=items.map(({p,qty})=>{
+if(Number(p.price)){total+=Number(p.price)*qty;return p.name+" × "+qty+" = "+money(Number(p.price)*qty)}
+unknown=true;return p.name+" × "+qty+" (السعر عند الطلب)";
+});
+$("cart").replaceChildren(...lines.map(l=>el("div",l)),el("b","الإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":"")));
+$("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم، عايز أطلب:\n"+lines.join("\n")+"\nالإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":""));
 }
 function setQty(p,qty){if(qty<=0)cart.delete(p.id);else cart.set(p.id,qty);drawProducts();drawCart()}
 function drawProducts(){
-  const word=$("search").value.trim();
-  $("cats").replaceChildren(...["",...new Set(products.map(p=>p.category))].map(c=>{
-    const b=el("button",c||"الكل",c===cat?"ghost on":"ghost");b.onclick=()=>{cat=c;drawProducts()};return b}));
-  const shown=products.filter(p=>(!cat||p.category===cat)&&(!word||(p.name+" "+p.category).includes(word)));
-  $("products").replaceChildren(...shown.map(p=>{
-    const c=el("div","","card");
-    if(p.image_url){const im=el("img");im.src=p.image_url;im.alt=p.name;im.loading="lazy";c.append(im)}
-    c.append(el("b",p.name),el("span",p.category));
-    if(!p.is_work){
-      c.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب"));
-      const qty=cart.get(p.id)||0;
-      if(!qty){const b=el("button","أضف للقائمة");b.onclick=()=>setQty(p,1);c.append(b)}
-      else{
-        const minus=el("button","-");minus.onclick=()=>setQty(p,qty-1);
-        const plus=el("button","+");plus.onclick=()=>setQty(p,qty+1);
-        const cancel=el("button","إلغاء","red");cancel.onclick=()=>setQty(p,0);
-        c.append(minus,el("span","العدد: "+qty),plus,cancel);
-      }
-    }else c.append(el("span","سابقة أعمال"));
-    return c}));
-  if(products.length&&!shown.length)$("products").append(el("p","مفيش منتج بالاسم ده."));
+const word=$("search").value.trim();
+$("cats").replaceChildren(...["",...new Set(products.map(p=>p.category))].map(c=>{
+const b=el("button",c||"الكل",c===cat?"ghost on":"ghost");b.onclick=()=>{cat=c;drawProducts()};return b}));
+const shown=products.filter(p=>(!cat||p.category===cat)&&(!word||(p.name+" "+p.category).includes(word)));
+$("products").replaceChildren(...shown.map(p=>{
+const c=el("div","","card");
+if(p.image_url){const im=el("img");im.src=p.image_url;im.alt=p.name;im.loading="lazy";c.append(im)}
+c.append(el("b",p.name),el("span",p.category));
+if(!p.is_work){
+c.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب"));
+const qty=cart.get(p.id)||0;
+if(!qty){const b=el("button","أضف للقائمة");b.onclick=()=>setQty(p,1);c.append(b)}
+else{
+const minus=el("button","-");minus.onclick=()=>setQty(p,qty-1);
+const plus=el("button","+");plus.onclick=()=>setQty(p,qty+1);
+const cancel=el("button","إلغاء","red");cancel.onclick=()=>setQty(p,0);
+c.append(minus,el("span","العدد: "+qty),plus,cancel);
+}
+}else c.append(el("span","سابقة أعمال"));
+return c}));
+if(products.length&&!shown.length)$("products").append(el("p","مفيش منتج بالاسم ده."));
 }
 $("search").oninput=drawProducts;
 async function loadProducts(){
-  const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
-  if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
-  products=data;$("status").textContent=data.length?"":"مفيش بضاعة دلوقتي.";
-  if(cat&&!products.some(p=>p.category===cat))cat="";
-  $("productNames").replaceChildren(...products.filter(p=>!p.is_work).map(p=>{
-    const o=el("option");o.value=p.name;return o}));
-  drawProducts();drawCart();drawOwnerList();drawOwnerCats();
+const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
+products=data;$("status").textContent=data.length?"":"مفيش بضاعة دلوقتي.";
+if(cat&&!products.some(p=>p.category===cat))cat="";
+$("productNames").replaceChildren(...products.filter(p=>!p.is_work).map(p=>{const o=el("option");o.value=p.name;return o}));
+drawProducts();drawCart();drawOwnerList();drawOwnerCats();
 }
-
-/* ===== الأعطال ===== */
 $("sendFault").onclick=()=>{
-  const fault=$("fault").value.trim(),name=$("faultName").value.trim();
-  if(!fault){$("faultMsg").textContent="اكتب العطل الأول.";return}
-  $("faultMsg").textContent="بنحدد موقعك… وافق على إذن الموقع.";
-  const send=loc=>{
-    const text="السلام عليكم"+(name?"، أنا "+name:"")+"، عندي عطل: "+fault+(loc?"\nموقعي: "+loc:"");
-    window.open("https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent(text),"_blank");
-  };
-  if(!navigator.geolocation){send("");return}
-  navigator.geolocation.getCurrentPosition(
-    pos=>send("https://maps.google.com/?q="+pos.coords.latitude+","+pos.coords.longitude),
-    ()=>{send("");$("faultMsg").textContent="الموقع ما اتحددش، ابعته من واتساب نفسه."}
-  );
+const fault=$("fault").value.trim(),name=$("faultName").value.trim();
+if(!fault){$("faultMsg").textContent="اكتب العطل الأول.";return}
+$("faultMsg").textContent="بنحدد موقعك… وافق على إذن الموقع.";
+const send=loc=>{
+const text="السلام عليكم"+(name?"، أنا "+name:"")+"، عندي عطل: "+fault+(loc?"\nموقعي: "+loc:"");
+window.open("https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent(text),"_blank");
 };
-
-/* ===== دخول صاحب المحل ===== */
+if(!navigator.geolocation){send("");return}
+navigator.geolocation.getCurrentPosition(
+pos=>send("https://maps.google.com/?q="+pos.coords.latitude+","+pos.coords.longitude),
+()=>{send("");$("faultMsg").textContent="الموقع ما اتحددش، ابعته من واتساب نفسه."}
+);
+};
 async function checkSession(){
-  const {data}=await db.auth.getSession();
-  $("login").hidden=!!data.session;$("panel").hidden=!data.session;
-  if(data.session)loadAccounts();
+const {data}=await db.auth.getSession();
+$("login").hidden=!!data.session;$("panel").hidden=!data.session;
+if(data.session)loadAccounts();
 }
 $("login").onsubmit=async e=>{
-  e.preventDefault();
-  const {error}=await db.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
-  $("loginMsg").textContent=error?"الإيميل أو كلمة السر غلط.":"";
-  if(!error){$("pw").value="";checkSession()}
+e.preventDefault();
+const {error}=await db.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+$("loginMsg").textContent=error?"الإيميل أو كلمة السر غلط.":"";
+if(!error){$("pw").value="";checkSession()}
 };
 $("logout").onclick=async()=>{await db.auth.signOut();checkSession()};
 document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on",x===b));
-  $("goods").hidden=b.dataset.sub!=="goods";$("accts").hidden=b.dataset.sub!=="accts";
+document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on",x===b));
+$("goods").hidden=b.dataset.sub!=="goods";$("accts").hidden=b.dataset.sub!=="accts";
 });
-
-/* ===== البضاعة عند صاحب المحل ===== */
 let editId=null,editImageUrl=null;
 function stopEdit(){
-  editId=null;editImageUrl=null;$("addP").reset();
-  $("imgPreview").hidden=true;$("imgPreview").removeAttribute("src");
-  $("addTitle").textContent="إضافة بضاعة أو سابقة أعمال";
-  $("addBtn").textContent="إضافة";$("cancelEdit").hidden=true;
+editId=null;editImageUrl=null;$("addP").reset();
+$("imgPreview").hidden=true;$("imgPreview").removeAttribute("src");
+$("addTitle").textContent="إضافة بضاعة أو سابقة أعمال";
+$("addBtn").textContent="إضافة";$("cancelEdit").hidden=true;
 }
 $("cancelEdit").onclick=stopEdit;
 $("addP").elements.img.onchange=e=>{
-  const file=e.target.files[0];if(!file)return;
-  $("imgPreview").src=URL.createObjectURL(file);$("imgPreview").hidden=false;
+const file=e.target.files[0];if(!file)return;
+$("imgPreview").src=URL.createObjectURL(file);$("imgPreview").hidden=false;
 };
 function drawOwnerCats(){
-  const cats=[...new Set(products.map(p=>p.category))];
-  if(!cats.length){$("ownerCats").replaceChildren(el("p","مفيش أقسام لسه، ضيف بضاعة الأول."));return}
-  $("ownerCats").replaceChildren(...cats.map(oldName=>{
-    const count=products.filter(p=>p.category===oldName).length;
-    const d=el("div","","card");
-    d.append(el("b",oldName),el("span","عدد الأصناف: "+count));
-    const input=el("input");input.value=oldName;
-    const btn=el("button","تغيير اسم القسم");
-    btn.onclick=async()=>{
-      const newName=input.value.trim();
-      if(!newName||newName===oldName){$("catMsg").textContent="اكتب اسم جديد مختلف.";return}
-      btn.disabled=true;
-      const {error}=await db.from("products").update({category:newName}).eq("category",oldName);
-      btn.disabled=false;
-      $("catMsg").textContent=error?"التغيير ما نجحش.":"اتغير القسم إلى "+newName+".";
-      if(!error){if(cat===oldName)cat=newName;loadProducts()}
-    };
-    d.append(input,btn);return d;
-  }));
+const cats=[...new Set(products.map(p=>p.category))];
+if(!cats.length){$("ownerCats").replaceChildren(el("p","مفيش أقسام لسه، ضيف بضاعة الأول."));return}
+$("ownerCats").replaceChildren(...cats.map(oldName=>{
+const count=products.filter(p=>p.category===oldName).length;
+const d=el("div","","card");
+d.append(el("b",oldName),el("span","عدد الأصناف: "+count));
+const input=el("input");input.value=oldName;
+const btn=el("button","تغيير اسم القسم");
+btn.onclick=async()=>{
+const newName=input.value.trim();
+if(!newName||newName===oldName){$("catMsg").textContent="اكتب اسم جديد مختلف.";return}
+btn.disabled=true;
+const {error}=await db.from("products").update({category:newName}).eq("category",oldName);
+btn.disabled=false;
+$("catMsg").textContent=error?"التغيير ما نجحش.":"اتغير القسم إلى "+newName+".";
+if(!error){if(cat===oldName)cat=newName;loadProducts()}
+};
+d.append(input,btn);return d;
+}));
 }
 $("ownerSearch").oninput=()=>drawOwnerList();
 function drawOwnerList(){
-  const word=$("ownerSearch").value.trim();
-  const shown=products.filter(p=>!word||(p.name+" "+p.category).includes(word));
-  $("ownerList").replaceChildren(...shown.map(p=>{
-    const d=el("div","","card");
-    if(p.image_url){const im=el("img","","thumb");im.src=p.image_url;im.alt=p.name;d.append(im)}
-    d.append(el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")));
-    const edit=el("button","تعديل","ghost");
-    edit.onclick=()=>{
-      editId=p.id;editImageUrl=p.image_url||null;const f=$("addP").elements;
-      f.c.value=p.category;f.n.value=p.name;f.p.value=p.price;f.w.checked=p.is_work;f.img.value="";
-      if(editImageUrl){$("imgPreview").src=editImageUrl;$("imgPreview").hidden=false}else $("imgPreview").hidden=true;
-      $("addTitle").textContent="تعديل: "+p.name;
-      $("addBtn").textContent="حفظ التعديل";$("cancelEdit").hidden=false;
-      $("addP").scrollIntoView({behavior:"smooth"});
-    };
-    const del=el("button","امسح","red");
-    del.onclick=async()=>{
-      if(del.textContent==="امسح"){del.textContent="تأكيد المسح";return}
-      const {error}=await db.from("products").delete().eq("id",p.id);
-      $("gMsg").textContent=error?"المسح ما نجحش.":"اتمسح.";
-      if(editId===p.id)stopEdit();
-      loadProducts();
-    };
-    d.append(edit,del);return d}));
+const word=$("ownerSearch").value.trim();
+const shown=products.filter(p=>!word||(p.name+" "+p.category).includes(word));
+$("ownerList").replaceChildren(...shown.map(p=>{
+const d=el("div","","card");
+if(p.image_url){const im=el("img","","thumb");im.src=p.image_url;im.alt=p.name;d.append(im)}
+d.append(el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")));
+const edit=el("button","تعديل","ghost");
+edit.onclick=()=>{
+editId=p.id;editImageUrl=p.image_url||null;const f=$("addP").elements;
+f.c.value=p.category;f.n.value=p.name;f.p.value=p.price;f.w.checked=p.is_work;f.img.value="";
+if(editImageUrl){$("imgPreview").src=editImageUrl;$("imgPreview").hidden=false}else $("imgPreview").hidden=true;
+$("addTitle").textContent="تعديل: "+p.name;
+$("addBtn").textContent="حفظ التعديل";$("cancelEdit").hidden=false;
+$("addP").scrollIntoView({behavior:"smooth"});
+};
+const del=el("button","امسح","red");
+del.onclick=async()=>{
+if(del.textContent==="امسح"){del.textContent="تأكيد المسح";return}
+const {error}=await db.from("products").delete().eq("id",p.id);
+$("gMsg").textContent=error?"المسح ما نجحش.":"اتمسح.";
+if(editId===p.id)stopEdit();
+loadProducts();
+};
+d.append(edit,del);return d}));
 }
 async function uploadImage(file){
-  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
-  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-  const {error}=await db.storage.from("product-images").upload(path,file);
-  if(error)throw error;
-  return db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+const {error}=await db.storage.from("product-images").upload(path,file);
+if(error)throw error;
+return db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
 $("addP").onsubmit=async e=>{
-  e.preventDefault();const f=e.target.elements;
-  $("addBtn").disabled=true;
-  try{
-    let imageUrl=editImageUrl;
-    if(f.img.files[0]){$("gMsg").textContent="بنرفع الصورة…";imageUrl=await uploadImage(f.img.files[0])}
-    const row={category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked,image_url:imageUrl};
-    const {error}=editId?await db.from("products").update(row).eq("id",editId):await db.from("products").insert(row);
-    if(error)throw error;
-    $("gMsg").textContent=editId?"اتعدل.":"اتضافت.";
-    stopEdit();loadProducts();
-  }catch(err){$("gMsg").textContent="ما نجحتش، اتأكد إنك مسجل دخول وعملت خطوة Supabase."}
-  $("addBtn").disabled=false;
+e.preventDefault();const f=e.target.elements;
+$("addBtn").disabled=true;
+try{
+let imageUrl=editImageUrl;
+if(f.img.files[0]){$("gMsg").textContent="بنرفع الصورة…";imageUrl=await uploadImage(f.img.files[0])}
+const row={category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked,image_url:imageUrl};
+const {error}=editId?await db.from("products").update(row).eq("id",editId):await db.from("products").insert(row);
+if(error)throw error;
+$("gMsg").textContent=editId?"اتعدل.":"اتضافت.";
+stopEdit();loadProducts();
+}catch(err){$("gMsg").textContent="ما نجحتش، اتأكد إنك مسجل دخول وعملت خطوة Supabase."}
+$("addBtn").disabled=false;
 };
-
-/* ===== الكاشير والحسابات ===== */
 let customers=[],cur=null;
 const sum=l=>(l||[]).reduce((s,x)=>s+Number(x.amount),0);
 const due=c=>Math.round((sum(c.invoices)-sum(c.payments))*100)/100;
 function invoicePaidMap(c){
-  let pool=sum(c.payments);
-  const map={};
-  [...(c.invoices||[])]
-    .sort((a,b)=>a.created_at.localeCompare(b.created_at))
-    .forEach(inv=>{
-      const paid=Math.min(Number(inv.amount),Math.max(pool,0));
-      map[inv.id]=paid;
-      pool-=paid;
-    });
-  return map;
+const invoices=[...(c.invoices||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at));
+const map={};
+invoices.forEach(inv=>{map[inv.id]=0});
+let general=0;
+(c.payments||[]).forEach(p=>{
+const inv=invoices.find(x=>String(x.id)===String(p.invoice_id));
+if(inv)map[inv.id]+=Number(p.amount);
+else general+=Number(p.amount);
+});
+invoices.forEach(inv=>{
+const left=Math.max(Number(inv.amount)-map[inv.id],0);
+const add=Math.min(left,Math.max(general,0));
+map[inv.id]+=add;
+general-=add;
+});
+return map;
 }
 const invPaid=(c,inv)=>invoicePaidMap(c)[inv.id]||0;
 const invDue=(c,inv)=>Math.round((Number(inv.amount)-invPaid(c,inv))*100)/100;
 const waNumber=phone=>{
-  let n=String(phone).replace(/\D/g,"");
-  if(n.startsWith("0"))n="20"+n.slice(1);
-  return n;
+let n=String(phone).replace(/\D/g,"");
+if(n.startsWith("0"))n="20"+n.slice(1);
+return n;
 };
-
 async function loadAccounts(){
-  const {data,error}=await db.from("customers")
-    .select("*, invoices(*), payments(*)")
-    .order("created_at",{ascending:false});
-  if(error){$("msg").textContent="تعذر تحميل الحسابات، اتأكد إنك عملت خطوة Supabase.";return}
-  customers=data;
-  const total=customers.reduce((s,c)=>s+Math.max(due(c),0),0);
-  const count=customers.filter(c=>due(c)>0).length;
-  $("totalDue").textContent=money(total);
-  $("dueCount").textContent="عدد العملاء اللي عليهم فلوس: "+count;
-  drawCustomers();
-  if(cur){cur=customers.find(c=>c.id===cur.id);if(cur)openC(cur);else $("detail").hidden=true}
+const {data,error}=await db.from("customers").select("*, invoices(*), payments(*)").order("created_at",{ascending:false});
+if(error){$("msg").textContent="تعذر تحميل الحسابات، اتأكد إنك عملت خطوة Supabase.";return}
+customers=data;
+const total=customers.reduce((s,c)=>s+Math.max(due(c),0),0);
+const count=customers.filter(c=>due(c)>0).length;
+$("totalDue").textContent=money(total);
+$("dueCount").textContent="عدد العملاء اللي عليهم فلوس: "+count;
+drawCustomers();
+if(cur){cur=customers.find(c=>c.id===cur.id);if(cur)openC(cur);else $("detail").hidden=true}
 }
 function drawCustomers(){
-  const q=$("q").value.trim(),f=$("st").value;
-  const shown=customers
-    .filter(c=>(c.name+c.phone).includes(q)&&(!f||(f==="due")===(due(c)>0)))
-    .sort((a,b)=>due(b)-due(a));
-  $("customerList").replaceChildren(...shown.map(c=>{
-    const d=el("div","","card");
-    d.append(el("b",c.name),el("span",c.phone));
-    d.append(el("span",due(c)>0?"عليه "+money(due(c)):"خالص",due(c)>0?"due":"ok"));
-    const b=el("button","فتح حسابه");
-    b.onclick=()=>openC(c);
-    d.append(b);return d;
-  }));
-  if(!shown.length)$("customerList").append(el("p","مفيش عملاء بالبحث ده."));
+const q=$("q").value.trim(),f=$("st").value;
+const shown=customers.filter(c=>(c.name+c.phone).includes(q)&&(!f||(f==="due")===(due(c)>0))).sort((a,b)=>due(b)-due(a));
+$("customerList").replaceChildren(...shown.map(c=>{
+const d=el("div","","card");
+d.append(el("b",c.name),el("span",c.phone));
+d.append(el("span",due(c)>0?"عليه "+money(due(c)):"خالص",due(c)>0?"due":"ok"));
+const b=el("button","فتح حسابه");
+b.onclick=()=>openC(c);
+d.append(b);return d;
+}));
+if(!shown.length)$("customerList").append(el("p","مفيش عملاء بالبحث ده."));
 }
 $("q").oninput=$("st").onchange=drawCustomers;
-
 $("newC").onsubmit=async e=>{
-  e.preventDefault();const f=e.target.elements;
-  const name=f.n.value.trim(),phone=f.p.value.trim();
-  const old=customers.find(c=>waNumber(c.phone)===waNumber(phone));
-  if(old){$("newCMsg").textContent="الرقم ده موجود قبل كده باسم "+old.name+".";openC(old);return}
-  const {data,error}=await db.from("customers").insert({name,phone}).select().single();
-  if(error){$("newCMsg").textContent="الإضافة ما نجحتش.";return}
-  $("newCMsg").textContent="";e.target.reset();cur={id:data.id};loadAccounts();
+e.preventDefault();const f=e.target.elements;
+const name=f.n.value.trim(),phone=f.p.value.trim();
+const old=customers.find(c=>waNumber(c.phone)===waNumber(phone));
+if(old){$("newCMsg").textContent="الرقم ده موجود قبل كده باسم "+old.name+".";openC(old);return}
+const {data,error}=await db.from("customers").insert({name,phone}).select().single();
+if(error){$("newCMsg").textContent="الإضافة ما نجحتش.";return}
+$("newCMsg").textContent="";e.target.reset();cur={id:data.id};loadAccounts();
 };
-
 function openC(c){
-  cur=c;$("detail").hidden=false;$("msg").textContent="";
-  $("invForm").hidden=true;$("payForm").hidden=true;
-  $("dName").textContent=c.name;
-  $("dPhone").textContent=c.phone;
-  $("callBtn").href="tel:"+c.phone;
-  $("waBtn").href="https://wa.me/"+waNumber(c.phone);
-  $("dDue").textContent=money(due(c));
-  $("dDue").className="bigNum "+(due(c)>0?"due":"ok");
-  $("delCustomer").textContent="مسح العميل";
-
-  const invoices=[...(c.invoices||[])].sort((a,b)=>b.created_at.localeCompare(a.created_at));
-  $("invoiceList").replaceChildren(...invoices.map(inv=>{
-    const d=el("div","","card");
-    d.append(el("b","فاتورة "+inv.created_at.slice(0,10)));
-    const items=Array.isArray(inv.items)?inv.items:[];
-    if(items.length){
-      const table=el("table");
-      const head=el("tr");
-      ["الصنف","العدد","السعر","الإجمالي"].forEach(h=>head.append(el("th",h)));
-      table.append(head);
-      items.forEach(it=>{
-        const tr=el("tr");
-        [it.name,it.qty,money(it.price),money(it.qty*it.price)].forEach(v=>tr.append(el("td",v)));
-        table.append(tr);
-      });
-      d.append(table);
-    }else d.append(el("span",inv.description||""));
-    d.append(el("span","إجمالي الفاتورة: "+money(inv.amount)));
-    d.append(el("span","المدفوع: "+money(invPaid(c,inv))));
-    d.append(el("span",invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة خالصة",invDue(c,inv)>0?"due":"ok"));
-    const del=el("button","مسح الفاتورة","red");
-    del.onclick=async()=>{
-      if(del.textContent==="مسح الفاتورة"){del.textContent="تأكيد المسح";return}
-      const {error}=await db.from("invoices").delete().eq("id",inv.id);
-      $("msg").textContent=error?"المسح ما نجحش.":"اتمسحت الفاتورة.";
-      loadAccounts();
-    };
-    d.append(del);return d;
-  }));
-  if(!invoices.length)$("invoiceList").append(el("p","مفيش فواتير لسه."));
-
-  const payments=[...(c.payments||[])].sort((a,b)=>b.created_at.localeCompare(a.created_at));
-  $("paymentList").replaceChildren(...payments.map(p=>{
-    const d=el("div","","card");
-    d.append(el("span",p.created_at.slice(0,10)+" | "+(p.note||"دفعة")+" | "+money(p.amount)));
-    const del=el("button","مسح الدفعة","red");
-    del.onclick=async()=>{
-      if(del.textContent==="مسح الدفعة"){del.textContent="تأكيد المسح";return}
-      const {error}=await db.from("payments").delete().eq("id",p.id);
-      $("msg").textContent=error?"المسح ما نجحش.":"اتمسحت الدفعة.";
-      loadAccounts();
-    };
-    d.append(del);return d;
-  }));
-  if(!payments.length)$("paymentList").append(el("p","مفيش دفعات لسه."));
-  $("detail").scrollIntoView({behavior:"smooth"});
-}
-
-$("delCustomer").onclick=async()=>{
-  if($("delCustomer").textContent==="مسح العميل"){$("delCustomer").textContent="تأكيد مسح العميل وحسابه";return}
-  const {error}=await db.from("customers").delete().eq("id",cur.id);
-  $("msg").textContent=error?"المسح ما نجحش.":"اتمسح العميل.";
-  if(!error){cur=null;$("detail").hidden=true;loadAccounts()}
-};
-
-document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
-  $("invForm").hidden=b.dataset.act!=="inv";
-  $("payForm").hidden=b.dataset.act!=="pay";
-  if(b.dataset.act==="inv"&&!$("itemRows").children.length)addItemRow();
+cur=c;$("detail").hidden=false;$("msg").textContent="";
+$("invForm").hidden=true;$("payForm").hidden=true;
+$("dName").textContent=c.name;
+$("dPhone").textContent=c.phone;
+$("callBtn").href="tel:"+c.phone;
+$("waBtn").href="https://wa.me/"+waNumber(c.phone);
+$("dDue").textContent=money(due(c));
+$("dDue").className="bigNum "+(due(c)>0?"due":"ok");
+$("delCustomer").textContent="مسح العميل";
+const invoices=[...(c.invoices||[])].sort((a,b)=>b.created_at.localeCompare(a.created_at));
+$("invoiceList").replaceChildren(...invoices.map(inv=>{
+const d=el("div","","card");
+d.append(el("b","فاتورة "+inv.created_at.slice(0,10)));
+const items=Array.isArray(inv.items)?inv.items:[];
+if(items.length){
+const table=el("table");
+const head=el("tr");
+["الصنف","العدد","السعر","الإجمالي"].forEach(h=>head.append(el("th",h)));
+table.append(head);
+items.forEach(it=>{
+const tr=el("tr");
+[it.name,it.qty,money(it.price),money(it.qty*it.price)].forEach(v=>tr.append(el("td",v)));
+table.append(tr);
 });
-
+d.append(table);
+}else d.append(el("span",inv.description||""));
+d.append(el("span","إجمالي الفاتورة: "+money(inv.amount)));
+d.append(el("span","المدفوع من الفاتورة دي: "+money(invPaid(c,inv))));
+d.append(el("span",invDue(c,inv)>0?"المتبقي آجل على الفاتورة دي: "+money(invDue(c,inv)):"الفاتورة دي خالصة",invDue(c,inv)>0?"due":"ok"));
+if(invDue(c,inv)>0){
+const input=el("input");
+input.type="number";input.min="0.01";input.step="0.01";
+input.placeholder="دفع كام من الفاتورة دي؟";
+const payBtn=el("button","تسجيل دفعة على الفاتورة دي");
+payBtn.onclick=async()=>{
+const a=+input.value;
+if(!a||a<=0){$("msg").textContent="اكتب مبلغ الدفعة الأول.";return}
+if(a>invDue(c,inv)){$("msg").textContent="الدفعة أكبر من المتبقي على الفاتورة دي.";return}
+const {error}=await db.from("payments").insert({customer_id:c.id,amount:a,invoice_id:String(inv.id),note:"دفعة على فاتورة"});
+$("msg").textContent=error?"الدفعة ما اتسجلتش، اتأكد إنك عملت سطر Supabase.":"اتسجلت الدفعة على الفاتورة دي.";
+if(!error)loadAccounts();
+};
+d.append(input,payBtn);
+}
+const del=el("button","مسح الفاتورة","red");
+del.onclick=async()=>{
+if(del.textContent==="مسح الفاتورة"){del.textContent="تأكيد المسح";return}
+await db.from("payments").delete().eq("invoice_id",String(inv.id));
+const {error}=await db.from("invoices").delete().eq("id",inv.id);
+$("msg").textContent=error?"المسح ما نجحش.":"اتمسحت الفاتورة.";
+loadAccounts();
+};
+d.append(del);return d;
+}));
+if(!invoices.length)$("invoiceList").append(el("p","مفيش فواتير لسه."));
+const payments=[...(c.payments||[])].sort((a,b)=>b.created_at.localeCompare(a.created_at));
+$("paymentList").replaceChildren(...payments.map(p=>{
+const d=el("div","","card");
+d.append(el("span",p.created_at.slice(0,10)+" | "+(p.note||"دفعة")+" | "+money(p.amount)));
+const del=el("button","مسح الدفعة","red");
+del.onclick=async()=>{
+if(del.textContent==="مسح الدفعة"){del.textContent="تأكيد المسح";return}
+const {error}=await db.from("payments").delete().eq("id",p.id);
+$("msg").textContent=error?"المسح ما نجحش.":"اتمسحت الدفعة.";
+loadAccounts();
+};
+d.append(del);return d;
+}));
+if(!payments.length)$("paymentList").append(el("p","مفيش دفعات لسه."));
+$("detail").scrollIntoView({behavior:"smooth"});
+}
+$("delCustomer").onclick=async()=>{
+if($("delCustomer").textContent==="مسح العميل"){$("delCustomer").textContent="تأكيد مسح العميل وحسابه";return}
+const {error}=await db.from("customers").delete().eq("id",cur.id);
+$("msg").textContent=error?"المسح ما نجحش.":"اتمسح العميل.";
+if(!error){cur=null;$("detail").hidden=true;loadAccounts()}
+};
+document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+$("invForm").hidden=b.dataset.act!=="inv";
+$("payForm").hidden=b.dataset.act!=="pay";
+if(b.dataset.act==="inv"&&!$("itemRows").children.length)addItemRow();
+});
 function addItemRow(){
-  const row=el("div","","row");
-  const name=el("input");name.placeholder="الصنف";name.setAttribute("list","productNames");
-  const qty=el("input");qty.type="number";qty.min="0";qty.step="any";qty.value="1";qty.placeholder="العدد";
-  const price=el("input");price.type="number";price.min="0";price.step="0.01";price.placeholder="السعر";
-  const line=el("span","0 ج.م");
-  const del=el("button","×","red");del.type="button";
-  const calc=()=>{
-    line.textContent=money((+qty.value||0)*(+price.value||0));
-    calcInvoice();
-  };
-  name.onchange=()=>{
-    const p=products.find(x=>x.name===name.value.trim());
-    if(p&&Number(p.price))price.value=p.price;
-    calc();
-  };
-  qty.oninput=price.oninput=calc;
-  del.onclick=()=>{row.remove();calcInvoice()};
-  row.append(name,qty,price,line,del);
-  row._get=()=>({name:name.value.trim(),qty:+qty.value||0,price:+price.value||0});
-  $("itemRows").append(row);
-  calc();
+const row=el("div","","row");
+const name=el("input");name.placeholder="الصنف";name.setAttribute("list","productNames");
+const qty=el("input");qty.type="number";qty.min="0";qty.step="any";qty.value="1";qty.placeholder="العدد";
+const price=el("input");price.type="number";price.min="0";price.step="0.01";price.placeholder="السعر";
+const line=el("span","0 ج.م");
+const del=el("button","×","red");del.type="button";
+const calc=()=>{line.textContent=money((+qty.value||0)*(+price.value||0));calcInvoice()};
+name.onchange=()=>{
+const p=products.find(x=>x.name===name.value.trim());
+if(p&&Number(p.price))price.value=p.price;
+calc();
+};
+qty.oninput=price.oninput=calc;
+del.onclick=()=>{row.remove();calcInvoice()};
+row.append(name,qty,price,line,del);
+row._get=()=>({name:name.value.trim(),qty:+qty.value||0,price:+price.value||0});
+$("itemRows").append(row);
+calc();
 }
 $("addRow").onclick=addItemRow;
-function invoiceItems(){
-  return [...$("itemRows").children].map(r=>r._get()).filter(it=>it.name&&it.qty>0);
-}
-function invoiceTotal(){
-  return invoiceItems().reduce((s,it)=>s+it.qty*it.price,0);
-}
+function invoiceItems(){return [...$("itemRows").children].map(r=>r._get()).filter(it=>it.name&&it.qty>0)}
+function invoiceTotal(){return invoiceItems().reduce((s,it)=>s+it.qty*it.price,0)}
 function calcInvoice(){
-  const total=invoiceTotal();
-  const paid=+$("invForm").elements.paid.value||0;
-  $("invTotal").textContent="الإجمالي: "+money(total);
-  $("invLeft").textContent=paid>=total&&total>0?"كاش، الفاتورة خالصة.":"المدفوع: "+money(paid)+" | المتبقي آجل: "+money(Math.max(total-paid,0));
+const total=invoiceTotal();
+const paid=+$("invForm").elements.paid.value||0;
+$("invTotal").textContent="الإجمالي: "+money(total);
+$("invLeft").textContent=paid>=total&&total>0?"كاش، الفاتورة خالصة.":"المدفوع: "+money(paid)+" | المتبقي آجل: "+money(Math.max(total-paid,0));
 }
 $("invForm").elements.paid.oninput=calcInvoice;
-$("cashBtn").onclick=()=>{
-  $("invForm").elements.paid.value=invoiceTotal();
-  calcInvoice();
-};
+$("cashBtn").onclick=()=>{$("invForm").elements.paid.value=invoiceTotal();calcInvoice()};
 $("invForm").onsubmit=async e=>{
-  e.preventDefault();
-  const items=invoiceItems(),total=invoiceTotal();
-  const paid=Math.min(+e.target.elements.paid.value||0,total);
-  if(!items.length||total<=0){$("msg").textContent="اكتب صنف واحد على الأقل بسعره.";return}
-  const description=items.map(it=>it.name+" × "+it.qty).join("، ");
-  const {error}=await db.from("invoices")
-    .insert({customer_id:cur.id,description,amount:total,items});
-  if(error){$("msg").textContent="الفاتورة ما اتسجلتش.";return}
-  if(paid>0){
-    const {error:e2}=await db.from("payments")
-      .insert({customer_id:cur.id,amount:paid,note:paid>=total?"كاش":"دفعة من فاتورة"});
-    if(e2){$("msg").textContent="الفاتورة اتسجلت بس الدفعة ما اتسجلتش، سجلها من زرار دفعة.";loadAccounts();return}
-  }
-  $("msg").textContent=paid>=total?"اتسجلت كاش وخالصة.":"اتسجلت، المدفوع "+money(paid)+" والمتبقي آجل "+money(total-paid)+".";
-  $("itemRows").replaceChildren();
-  e.target.reset();e.target.elements.paid.value="0";
-  loadAccounts();
+e.preventDefault();
+const items=invoiceItems(),total=invoiceTotal();
+const paid=Math.min(+e.target.elements.paid.value||0,total);
+if(!items.length||total<=0){$("msg").textContent="اكتب صنف واحد على الأقل بسعره.";return}
+const description=items.map(it=>it.name+" × "+it.qty).join("، ");
+const {data,error}=await db.from("invoices").insert({customer_id:cur.id,description,amount:total,items}).select().single();
+if(error){$("msg").textContent="الفاتورة ما اتسجلتش.";return}
+if(paid>0){
+const {error:e2}=await db.from("payments").insert({customer_id:cur.id,amount:paid,invoice_id:String(data.id),note:paid>=total?"كاش":"دفعة من فاتورة"});
+if(e2){$("msg").textContent="الفاتورة اتسجلت بس الدفعة ما اتسجلتش، اتأكد إنك عملت سطر Supabase.";loadAccounts();return}
+}
+$("msg").textContent=paid>=total?"اتسجلت كاش وخالصة.":"اتسجلت، المدفوع "+money(paid)+" والمتبقي آجل "+money(total-paid)+".";
+$("itemRows").replaceChildren();
+e.target.reset();e.target.elements.paid.value="0";
+loadAccounts();
 };
 $("payForm").onsubmit=async e=>{
-  e.preventDefault();
-  const a=+e.target.elements.a.value;
-  if(a>due(cur)){$("msg").textContent="الدفعة أكبر من المتبقي عليه.";return}
-  const {error}=await db.from("payments").insert({customer_id:cur.id,amount:a,note:"دفعة"});
-  $("msg").textContent=error?"الدفعة ما اتسجلتش.":"اتسجلت الدفعة.";
-  if(!error){e.target.reset();loadAccounts()}
+e.preventDefault();
+const a=+e.target.elements.a.value;
+if(a>due(cur)){$("msg").textContent="الدفعة أكبر من المتبقي عليه.";return}
+const {error}=await db.from("payments").insert({customer_id:cur.id,amount:a,note:"دفعة عامة"});
+$("msg").textContent=error?"الدفعة ما اتسجلتش.":"اتسجلت الدفعة.";
+if(!error){e.target.reset();loadAccounts()}
 };
-
-/* ===== كشف الحساب ===== */
 function statementText(c){
-  const lines=[
-    "كشف حساب "+SHOP.name,
-    "العميل: "+c.name,
-    "الهاتف: "+c.phone,
-    ""
-  ];
-  const invoices=[...(c.invoices||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at));
-  invoices.forEach(inv=>{
-    lines.push("فاتورة "+inv.created_at.slice(0,10));
-    const items=Array.isArray(inv.items)?inv.items:[];
-    if(items.length)items.forEach(it=>lines.push("- "+it.name+" × "+it.qty+" بسعر "+money(it.price)+" = "+money(it.qty*it.price)));
-    else if(inv.description)lines.push("- "+inv.description);
-    lines.push("إجمالي الفاتورة: "+money(inv.amount));
-    lines.push("المدفوع: "+money(invPaid(c,inv)));
-    lines.push(invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة خالصة");
-    lines.push("");
-  });
-  const payments=[...(c.payments||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at));
-  payments.forEach(p=>lines.push((p.note||"دفعة")+" "+p.created_at.slice(0,10)+" | "+money(p.amount)));
-  lines.push("");
-  lines.push("إجمالي الفواتير: "+money(sum(c.invoices)));
-  lines.push("إجمالي المدفوع: "+money(sum(c.payments)));
-  lines.push("المتبقي على العميل: "+money(due(c)));
-  return lines.join("\n");
+const lines=[
+"كشف حساب "+SHOP.name,
+"العميل: "+c.name,
+"الهاتف: "+c.phone,
+"إجمالي الآجل اللي على العميل: "+money(due(c)),
+""
+];
+const invoices=[...(c.invoices||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at));
+invoices.forEach(inv=>{
+lines.push("فاتورة "+inv.created_at.slice(0,10));
+const items=Array.isArray(inv.items)?inv.items:[];
+if(items.length)items.forEach(it=>lines.push("- "+it.name+" × "+it.qty+" بسعر "+money(it.price)+" = "+money(it.qty*it.price)));
+else if(inv.description)lines.push("- "+inv.description);
+lines.push("إجمالي الفاتورة: "+money(inv.amount));
+lines.push("المدفوع من الفاتورة دي: "+money(invPaid(c,inv)));
+lines.push(invDue(c,inv)>0?"المتبقي آجل على الفاتورة دي: "+money(invDue(c,inv)):"الفاتورة دي خالصة");
+lines.push("");
+});
+const payments=[...(c.payments||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at));
+payments.forEach(p=>lines.push((p.note||"دفعة")+" "+p.created_at.slice(0,10)+" | "+money(p.amount)));
+lines.push("");
+lines.push("إجمالي الفواتير: "+money(sum(c.invoices)));
+lines.push("إجمالي المدفوع: "+money(sum(c.payments)));
+lines.push("إجمالي الآجل اللي على العميل: "+money(due(c)));
+return lines.join("\n");
 }
 $("stmtWa").onclick=()=>{
-  window.open("https://wa.me/"+waNumber(cur.phone)+"?text="+encodeURIComponent(statementText(cur)),"_blank");
+window.open("https://wa.me/"+waNumber(cur.phone)+"?text="+encodeURIComponent(statementText(cur)),"_blank");
 };
 $("stmtPdf").onclick=()=>{
-  const area=$("printArea");
-  area.replaceChildren();
-  const title=el("h1","كشف حساب "+SHOP.name);
-  const pre=el("pre",statementText(cur));
-  pre.style.font="16px/1.8 Tahoma,sans-serif";
-  pre.style.whiteSpace="pre-wrap";
-  area.append(title,pre);
-  window.print();
+const area=$("printArea");
+area.replaceChildren();
+const title=el("h1","كشف حساب "+SHOP.name);
+const pre=el("pre",statementText(cur));
+pre.style.font="16px/1.8 Tahoma,sans-serif";
+pre.style.whiteSpace="pre-wrap";
+area.append(title,pre);
+window.print();
 };
-
 drawCart();loadProducts();checkSession();
 </script>
 </body>
