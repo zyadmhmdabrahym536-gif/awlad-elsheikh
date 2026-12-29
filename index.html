@@ -9,57 +9,84 @@
 <meta name="apple-mobile-web-app-title" content="أولاد الشيخ">
 <title>أولاد الشيخ للأدوات الكهربائية</title>
 <style>
-:root{color-scheme:light}
+:root{--main:#0f766e;--dark:#0b4f4a;--bg:#eef5f3;--card:#fff;--text:#17302d;--muted:#6b7f7b;--line:#d7e6e2;--red:#b42318;--gold:#f59e0b}
 *{box-sizing:border-box}
-body{margin:auto;max-width:900px;padding:14px;background:#f3f7f6;color:#17302d;font:16px/1.7 Tahoma,sans-serif}
-h1{color:#0f766e;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
-.card{background:#fff;border:1px solid #cfe0dc;border-radius:10px;padding:12px;margin-bottom:10px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Tahoma,sans-serif;padding-bottom:78px}
+.wrap{max-width:980px;margin:auto;padding:14px}
+header{background:linear-gradient(135deg,var(--dark),var(--main));color:#fff;border-radius:0 0 24px 24px;padding:22px 14px 18px;box-shadow:0 8px 24px #0f766e33}
+header .wrap{padding:0}
+h1{margin:0;font-size:30px}
+.sub{opacity:.92;margin:2px 0}
+.phones a{color:#fff;text-decoration:none;font-weight:bold}
+button,.btn{font:inherit;background:var(--main);color:#fff;border:1px solid var(--main);border-radius:12px;padding:8px 15px;margin:3px;cursor:pointer;text-decoration:none;display:inline-block;transition:.15s}
+button:active{transform:scale(.97)}
+button.ghost{background:#fff;color:var(--main)}
+button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+button.red{background:var(--red);border-color:var(--red)}
+button.big{font-size:18px;padding:12px 18px;width:100%}
+button:disabled{opacity:.55}
+input,select{font:inherit;padding:11px;border:1px solid #b9d2cd;border-radius:12px;width:100%;margin-bottom:8px;background:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px #17302d0d}
 .card span,.card b{display:block}
-.card img{width:100%;height:180px;object-fit:cover;border-radius:8px;margin-bottom:8px;background:#e8f0ee}
-.thumb{width:90px!important;height:90px!important}
-button,.btn{font:inherit;background:#0f766e;color:#fff;border:1px solid #0f766e;border-radius:8px;padding:7px 14px;margin:3px;cursor:pointer;text-decoration:none;display:inline-block}
-button.ghost{background:#fff;color:#0f766e}
-button.on{background:#0f766e;color:#fff}
-button.red{background:#b42318;border-color:#b42318}
-button.big{font-size:18px;padding:12px 18px}
-input,select{font:inherit;padding:8px;border:1px solid #9fbdb7;border-radius:8px;width:100%;margin-bottom:6px}
+.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin:12px 0}
+.product{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.product img{width:100%;height:170px;object-fit:cover;background:#e2efec}
+.product .info{padding:11px;display:flex;flex-direction:column;gap:2px;flex:1}
+.price{color:var(--main);font-size:19px;font-weight:bold}
+.fav{position:absolute}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.chips button{white-space:nowrap;border-radius:999px}
+.toolbar{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat b{font-size:26px;color:var(--main)}
+.thumb{width:90px;height:90px;object-fit:cover;border-radius:12px}
 .row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:5px;align-items:center}
-.due{color:#b42318;font-weight:bold}
-.ok{color:#0f766e;font-weight:bold}
+.due{color:var(--red);font-weight:bold}
+.ok{color:var(--main);font-weight:bold}
 .bigNum{font-size:28px;font-weight:bold}
 table{width:100%;border-collapse:collapse;background:#fff}
-th,td{border:1px solid #cfe0dc;padding:7px;text-align:right}
+th,td{border:1px solid var(--line);padding:7px;text-align:right}
 [hidden]{display:none!important}
+nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -4px 18px #17302d14}
+nav button{background:none;border:0;color:var(--muted);font-size:14px;padding:4px 10px}
+nav button.on{background:#e6f4f1;color:var(--dark);border-radius:12px}
+nav .ico{display:block;font-size:21px}
+#toast{position:fixed;bottom:92px;right:50%;transform:translateX(50%);background:#17302d;color:#fff;padding:10px 18px;border-radius:999px;z-index:30;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+#toast.show{opacity:1}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important;color:#000}}
+@media(max-width:560px){.toolbar{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <div id="printArea"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL="https://wartfjrwwkdndqqvlyzk.supabase.co";
-const SUPABASE_KEY="sb_publishable_3co9GApU-GCapQoGG2-uMA_SgqsG7iy";
-const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["01128672318","01224779562","01154991980","01157461658"]};
-</script>
-<header>
+<header><div class="wrap">
 <h1 id="shopName"></h1>
-<p>أدوات كهربائية، تأسيس وتشطيب شقق.</p>
-<p id="phones"></p>
-<button id="shareApp">مشاركة التطبيق</button>
-<p id="shareMsg" role="status"></p>
-<button class="ghost on" data-tab="shop">المحل</button>
-<button class="ghost" data-tab="faults">الأعطال والصنايعية</button>
-<button class="ghost" data-tab="owner">دخول صاحب المحل</button>
-</header>
+<p class="sub">أدوات كهربائية، تأسيس وتشطيب شقق.</p>
+<p class="phones" id="phones"></p>
+<button class="ghost" id="shareApp">مشاركة التطبيق</button>
+<span id="shareMsg"></span>
+</div></header>
+<div class="wrap">
 <main>
 <section id="shop">
-<input id="search" placeholder="ابحث عن منتج">
-<div id="cats"></div>
-<p id="status">بنحمّل البضاعة…</p>
+<div class="toolbar">
+<input id="search" placeholder="ابحث عن منتج أو قسم">
+<select id="sort">
+<option value="">ترتيب: الأحدث</option>
+<option value="low">السعر: من الأقل</option>
+<option value="high">السعر: من الأعلى</option>
+<option value="name">الاسم</option>
+</select>
+</div>
+<div class="chips" id="cats"></div>
+<p id="status" class="muted">بنحمّل البضاعة…</p>
 <div id="products" class="grid"></div>
-<div class="card"><b>قائمتك</b><div id="cart">فاضية.</div><a class="btn" id="wa" target="_blank" rel="noopener">تواصل مع المحل واتساب</a></div>
+<div class="card" id="cartCard"><b>قائمتك <span id="cartCount"></span></b><div id="cart">فاضية.</div>
+<button class="red" id="clearCart" hidden>فضي القائمة</button>
+<a class="btn" id="wa" target="_blank" rel="noopener">ابعت الطلب واتساب</a></div>
 </section>
 <section id="faults" hidden>
 <div class="card">
@@ -67,8 +94,8 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 <p>اكتب العطل، وهنبعت موقعك معاه على واتساب عشان نوصلّك بسرعة.</p>
 <input id="faultName" placeholder="اسمك">
 <input id="fault" placeholder="اكتب العطل (مثال: النور بيقطع في الصالة)">
-<button id="sendFault">ابعت العطل وموقعي واتساب</button>
-<p id="faultMsg" role="status"></p>
+<button id="sendFault" class="big">ابعت العطل وموقعي واتساب</button>
+<p id="faultMsg"></p>
 </div>
 </section>
 <section id="owner" hidden>
@@ -76,10 +103,16 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 <b>تسجيل دخول صاحب المحل</b>
 <input id="em" type="email" placeholder="الإيميل" required>
 <input id="pw" type="password" placeholder="كلمة السر" required>
-<button>دخول</button>
-<span id="loginMsg" role="status"></span>
+<button class="big">دخول</button>
+<span id="loginMsg"></span>
 </form>
 <div id="panel" hidden>
+<div class="stats">
+<div class="stat"><b id="stProducts">0</b><span>صنف</span></div>
+<div class="stat"><b id="stCats">0</b><span>قسم</span></div>
+<div class="stat"><b id="stCustomers">0</b><span>عميل</span></div>
+<div class="stat"><b id="stDue">0</b><span>آجل بره</span></div>
+</div>
 <button id="logout" class="ghost">خروج</button>
 <button class="ghost on" data-sub="goods">البضاعة</button>
 <button class="ghost" data-sub="accts">الكاشير والحسابات</button>
@@ -93,13 +126,13 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 <label>صورة المنتج أو الشغل<input name="img" type="file" accept="image/*"></label>
 <img id="imgPreview" class="thumb" alt="" hidden>
 <label><input name="w" type="checkbox" style="width:auto"> دي سابقة أعمال</label>
-<button id="addBtn">إضافة</button>
+<button id="addBtn" class="big">إضافة</button>
 <button type="button" id="cancelEdit" class="ghost" hidden>إلغاء التعديل</button>
 </form>
-<input id="ownerSearch" placeholder="ابحث في بضاعتك">
+<input id="ownerSearch" placeholder="ابحث في بضاعتك للتعديل أو المسح">
 <div id="ownerList"></div>
-<p id="gMsg" role="status"></p>
-<div class="card"><b>تعديل الأقسام وحذفها</b><div id="ownerCats"></div><p id="catMsg" role="status"></p></div>
+<p id="gMsg"></p>
+<div class="card"><b>تعديل الأقسام وحذفها</b><div id="ownerCats"></div><p id="catMsg"></p></div>
 </div>
 <div id="accts" hidden>
 <div class="card">
@@ -112,7 +145,7 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 <input name="n" placeholder="الاسم" required>
 <input name="p" placeholder="رقم الهاتف" inputmode="tel" required>
 <button class="big">+ إضافة عميل</button>
-<p id="newCMsg" role="status"></p>
+<p id="newCMsg"></p>
 </form>
 <input id="q" placeholder="ابحث بالاسم أو الرقم">
 <select id="st">
@@ -145,7 +178,7 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 <span id="invLeft"></span>
 <button class="big">حفظ الفاتورة</button>
 </form>
-<p id="msg" role="status"></p>
+<p id="msg"></p>
 <h3>فواتيره، كل فاتورة لوحدها</h3>
 <div id="invoiceList"></div>
 </div>
@@ -153,26 +186,45 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
 </div>
 </section>
 </main>
+</div>
+<nav>
+<button data-tab="shop" class="on"><span class="ico">🛒</span>المحل</button>
+<button data-tab="faults"><span class="ico">🔧</span>الأعطال</button>
+<button data-tab="owner"><span class="ico">👤</span>صاحب المحل</button>
+</nav>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://wartfjrwwkdndqqvlyzk.supabase.co";
+const SUPABASE_KEY="sb_publishable_3co9GApU-GCapQoGG2-uMA_SgqsG7iy";
+const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["01128672318","01224779562","01154991980","01157461658"]};
 const $=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x??"";if(c)e.className=c;return e};
 const money=n=>Number(n||0).toLocaleString("ar-EG")+" ج.م";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let toastTimer;
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
 $("shopName").textContent=document.title=SHOP.name;
 SHOP.phones.forEach(p=>{const a=el("a",p);a.href="tel:"+p;a.dir="ltr";$("phones").append(a," | ")});
 $("shareApp").onclick=async()=>{
 const data={title:SHOP.name,text:"تطبيق "+SHOP.name+" للأدوات الكهربائية",url:location.href};
 if(navigator.share){try{await navigator.share(data)}catch(e){}}
-else{try{await navigator.clipboard.writeText(location.href);$("shareMsg").textContent="اتنسخ لينك التطبيق، الصقه وابعه لأي حد."}catch(e){$("shareMsg").textContent=location.href}}
+else{try{await navigator.clipboard.writeText(location.href);$("shareMsg").textContent="اتنسخ اللينك."}catch(e){$("shareMsg").textContent=location.href}}
 };
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
 document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
 ["shop","faults","owner"].forEach(id=>$(id).hidden=b.dataset.tab!==id);
+window.scrollTo({top:0,behavior:"smooth"});
 });
 const cart=new Map();let products=[],cat="";
+let favs=new Set(JSON.parse(localStorage.getItem("favs")||"[]"));
+function saveFavs(){localStorage.setItem("favs",JSON.stringify([...favs]))}
 function cartItems(){return [...cart.entries()].map(([id,qty])=>({p:products.find(x=>x.id===id),qty})).filter(x=>x.p)}
 function drawCart(){
 const items=cartItems();
+const count=items.reduce((s,x)=>s+x.qty,0);
+$("cartCount").textContent=count?"("+count+")":"";
+$("clearCart").hidden=!items.length;
 if(!items.length){$("cart").textContent="فاضية.";$("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم");return}
 let total=0,unknown=false;
 const lines=items.map(({p,qty})=>{
@@ -182,37 +234,51 @@ unknown=true;return p.name+" × "+qty+" (السعر عند الطلب)";
 $("cart").replaceChildren(...lines.map(l=>el("div",l)),el("b","الإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":"")));
 $("wa").href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent("السلام عليكم، عايز أطلب:\n"+lines.join("\n")+"\nالإجمالي: "+money(total)+(unknown?" + أصناف سعرها عند الطلب":""));
 }
+$("clearCart").onclick=()=>{cart.clear();drawProducts();drawCart();toast("اتفضت القائمة")};
 function setQty(p,qty){if(qty<=0)cart.delete(p.id);else cart.set(p.id,qty);drawProducts();drawCart()}
 function drawProducts(){
 const word=$("search").value.trim();
-$("cats").replaceChildren(...["",...new Set(products.map(p=>p.category))].map(c=>{
-const b=el("button",c||"الكل",c===cat?"ghost on":"ghost");b.onclick=()=>{cat=c;drawProducts()};return b}));
-const shown=products.filter(p=>(!cat||p.category===cat)&&(!word||(p.name+" "+p.category).includes(word)));
+const cats=["","__fav__",...new Set(products.map(p=>p.category))];
+$("cats").replaceChildren(...cats.map(c=>{
+const b=el("button",c===""?"الكل":c==="__fav__"?"⭐ المفضلة":c,c===cat?"on":"ghost");
+b.onclick=()=>{cat=c;drawProducts()};return b}));
+let shown=products.filter(p=>(!cat||(cat==="__fav__"?favs.has(p.id):p.category===cat))&&(!word||(p.name+" "+p.category).includes(word)));
+const s=$("sort").value;
+if(s==="low")shown=[...shown].sort((a,b)=>(Number(a.price)||1e12)-(Number(b.price)||1e12));
+if(s==="high")shown=[...shown].sort((a,b)=>Number(b.price)-Number(a.price));
+if(s==="name")shown=[...shown].sort((a,b)=>a.name.localeCompare(b.name,"ar"));
 $("products").replaceChildren(...shown.map(p=>{
-const c=el("div","","card");
+const c=el("div","","card product");
 if(p.image_url){const im=el("img");im.src=p.image_url;im.alt=p.name;im.loading="lazy";c.append(im)}
-c.append(el("b",p.name),el("span",p.category));
+const info=el("div","","info");
+info.append(el("b",p.name),el("span",p.category,"muted"));
+const fav=el("button",favs.has(p.id)?"⭐ في المفضلة":"☆ ضيف للمفضلة","ghost");
+fav.onclick=()=>{favs.has(p.id)?favs.delete(p.id):favs.add(p.id);saveFavs();drawProducts()};
+info.append(fav);
 if(!p.is_work){
-c.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب"));
+info.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب","price"));
 const qty=cart.get(p.id)||0;
-if(!qty){const b=el("button","أضف للقائمة");b.onclick=()=>setQty(p,1);c.append(b)}
+if(!qty){const b=el("button","أضف للقائمة");b.onclick=()=>{setQty(p,1);toast("اتضاف "+p.name)};info.append(b)}
 else{
 const minus=el("button","-");minus.onclick=()=>setQty(p,qty-1);
 const plus=el("button","+");plus.onclick=()=>setQty(p,qty+1);
 const cancel=el("button","إلغاء","red");cancel.onclick=()=>setQty(p,0);
-c.append(minus,el("span","العدد: "+qty),plus,cancel);
+info.append(minus,el("span","العدد: "+qty),plus,cancel);
 }
-}else c.append(el("span","سابقة أعمال"));
-return c}));
-if(products.length&&!shown.length)$("products").append(el("p","مفيش منتج بالاسم ده."));
+}else info.append(el("span","سابقة أعمال","ok"));
+c.append(info);return c}));
+if(products.length&&!shown.length)$("products").append(el("p",cat==="__fav__"?"لسه ما ضفتش حاجة للمفضلة.":"مفيش منتج بالاسم ده."));
 }
 $("search").oninput=drawProducts;
+$("sort").onchange=drawProducts;
 async function loadProducts(){
 const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
 if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
 products=data.filter(p=>p.name!=="__شعار__");
-$("status").textContent=products.length?"":"مفيش بضاعة دلوقتي.";
-if(cat&&!products.some(p=>p.category===cat))cat="";
+$("status").textContent=products.length?products.length+" صنف متاح":"مفيش بضاعة دلوقتي.";
+$("stProducts").textContent=products.length;
+$("stCats").textContent=new Set(products.map(p=>p.category)).size;
+if(cat&&cat!=="__fav__"&&!products.some(p=>p.category===cat))cat="";
 $("productNames").replaceChildren(...products.filter(p=>!p.is_work).map(p=>{const o=el("option");o.value=p.name;return o}));
 $("categoryNames").replaceChildren(...[...new Set(products.map(p=>p.category))].map(c=>{const o=el("option");o.value=c;return o}));
 drawProducts();drawCart();drawOwnerList();drawOwnerCats();
@@ -240,7 +306,7 @@ $("login").onsubmit=async e=>{
 e.preventDefault();
 const {error}=await db.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
 $("loginMsg").textContent=error?"الإيميل أو كلمة السر غلط.":"";
-if(!error){$("pw").value="";checkSession()}
+if(!error){$("pw").value="";checkSession();toast("أهلًا بيك")}
 };
 $("logout").onclick=async()=>{await db.auth.signOut();checkSession()};
 document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{
@@ -333,6 +399,7 @@ const row={category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,i
 const {error}=editId?await db.from("products").update(row).eq("id",editId):await db.from("products").insert(row);
 if(error)throw error;
 $("gMsg").textContent=editId?"اتعدل.":"اتضافت.";
+toast(editId?"اتحفظ التعديل":"اتضافت البضاعة");
 stopEdit();loadProducts();
 }catch(err){$("gMsg").textContent="ما نجحتش، اتأكد إنك مسجل دخول."}
 $("addBtn").disabled=false;
@@ -358,6 +425,8 @@ customers=data;
 const total=customers.reduce((s,c)=>s+Math.max(due(c),0),0);
 const count=customers.filter(c=>due(c)>0).length;
 $("totalDue").textContent=money(total);
+$("stCustomers").textContent=customers.length;
+$("stDue").textContent=money(total);
 $("dueCount").textContent="عدد العملاء اللي عليهم فلوس: "+count;
 drawCustomers();
 if(cur){cur=customers.find(c=>c.id===cur.id);if(cur)openC(cur);else $("detail").hidden=true}
