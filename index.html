@@ -24,46 +24,6 @@ tbody tr{cursor:pointer}
 </style>
 </head>
 <body>
-<!-- Thunder Intro -->
-<style>
-#thunderIntro{position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Arial,sans-serif;cursor:pointer;transition:opacity .6s}
-#thunderIntro.hide{opacity:0;pointer-events:none}
-#bolt{width:90px;filter:drop-shadow(0 0 18px #ffe600);opacity:.25}
-#thunderIntro h1{margin:18px 0 8px;font-size:34px;color:#fff}
-#thunderIntro p{margin:0;color:#ddd;font-size:17px;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.35}}
-#thunderIntro.strike{animation:flash .18s 3,shake .5s}
-#thunderIntro.strike #bolt{opacity:1}
-@keyframes flash{50%{background:#cfd8ff}}
-@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
-</style>
-<div id="thunderIntro">
-<svg id="bolt" viewBox="0 0 100 220"><polygon points="58,0 18,118 44,118 30,220 88,82 58,82" fill="#ffe600" stroke="#fff" stroke-width="3"/></svg>
-<h1>أولاد الشيخ</h1>
-<p>اضغط للدخول ⚡</p>
-</div>
-<script>
-document.getElementById('thunderIntro').onclick=function(){
-var intro=this;intro.classList.add('strike');
-if(navigator.vibrate)navigator.vibrate([80,40,160]);
-try{
-var ctx=new (window.AudioContext||window.webkitAudioContext)();
-var dur=2.2,buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
-var d=buf.getChannelData(0),last=0;
-for(var i=0;i<d.length;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5*(1-i/d.length);}
-var src=ctx.createBufferSource();src.buffer=buf;
-var f=ctx.createBiquadFilter();f.type='lowpass';
-f.frequency.setValueAtTime(900,ctx.currentTime);
-f.frequency.exponentialRampToValueAtTime(60,ctx.currentTime+dur);
-var g=ctx.createGain();g.gain.setValueAtTime(1,ctx.currentTime);
-g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
-src.connect(f);f.connect(g);g.connect(ctx.destination);src.start();
-}catch(e){}
-setTimeout(function(){intro.classList.add('hide');},1700);
-setTimeout(function(){intro.remove();},2400);
-};
-</script>
-<!-- End Thunder Intro -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://wartfjrwwkdndqqvlyzk.supabase.co";
@@ -111,6 +71,12 @@ const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["011286
     <button class="ghost on" data-sub="goods">البضاعة</button>
     <button class="ghost" data-sub="accts">العملاء والحسابات</button>
     <div id="goods">
+      <div class="card">
+        <b>أقسام المحل</b>
+        <p>غيّر اسم أي قسم، وهيتغير عند كل البضاعة اللي تحته مرة واحدة.</p>
+        <div id="ownerCats"></div>
+        <p id="catMsg" role="status"></p>
+      </div>
       <form id="addP" class="card">
         <b id="addTitle">إضافة بضاعة أو سابقة أعمال</b>
         <input name="c" placeholder="القسم (مثال: لمض وإضاءة)" required>
@@ -207,7 +173,8 @@ async function loadProducts(){
   const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
   if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
   products=data;$("status").textContent=data.length?"":"مفيش بضاعة دلوقتي.";
-  drawProducts();drawCart();drawOwnerList();
+  if(cat&&!products.some(p=>p.category===cat))cat="";
+  drawProducts();drawCart();drawOwnerList();drawOwnerCats();
 }
 $("sendFault").onclick=()=>{
   const fault=$("fault").value.trim(),name=$("faultName").value.trim();
@@ -242,6 +209,30 @@ document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{
 let editId=null;
 function stopEdit(){editId=null;$("addP").reset();$("addTitle").textContent="إضافة بضاعة أو سابقة أعمال";$("addBtn").textContent="إضافة";$("cancelEdit").hidden=true}
 $("cancelEdit").onclick=stopEdit;
+function drawOwnerCats(){
+  const cats=[...new Set(products.map(p=>p.category))];
+  if(!cats.length){$("ownerCats").replaceChildren(el("p","مفيش أقسام لسه، ضيف بضاعة الأول."));return}
+  $("ownerCats").replaceChildren(...cats.map(oldName=>{
+    const count=products.filter(p=>p.category===oldName).length;
+    const d=el("div","","card");
+    d.append(el("b",oldName),el("span","عدد الأصناف: "+count));
+    const input=el("input");input.value=oldName;input.placeholder="الاسم الجديد للقسم";
+    const btn=el("button","تغيير اسم القسم");
+    btn.onclick=async()=>{
+      const newName=input.value.trim();
+      if(!newName){$("catMsg").textContent="اكتب اسم القسم الجديد الأول.";return}
+      if(newName===oldName){$("catMsg").textContent="ده نفس الاسم القديم.";return}
+      btn.disabled=true;$("catMsg").textContent="بنغيّر اسم القسم…";
+      const {error}=await db.from("products").update({category:newName}).eq("category",oldName);
+      btn.disabled=false;
+      if(error){$("catMsg").textContent="تغيير القسم ما نجحش، اتأكد إنك مسجل دخول.";return}
+      if(cat===oldName)cat=newName;
+      $("catMsg").textContent="اتغير القسم من "+oldName+" إلى "+newName+".";
+      loadProducts();
+    };
+    d.append(input,btn);return d;
+  }));
+}
 function drawOwnerList(){
   $("ownerList").replaceChildren(...products.map(p=>{
     const d=el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")+" ","card");
