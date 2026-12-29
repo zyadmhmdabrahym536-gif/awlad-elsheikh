@@ -4,9 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f766e">
 <meta name="mobile-web-app-capable" content="yes">
- <link rel="manifest" href="manifest.json">
- <style>img[src*="github.com"]{display:none!important}</style>
- <style>#logo{display:none!important}</style>
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أولاد الشيخ">
 <title>أولاد الشيخ للأدوات الكهربائية</title>
@@ -15,7 +13,6 @@
 *{box-sizing:border-box}
 body{margin:auto;max-width:900px;padding:14px;background:#f3f7f6;color:#17302d;font:16px/1.7 Tahoma,sans-serif}
 h1{color:#0f766e;margin:0}
-#logo{width:100%;max-width:420px;display:block;margin:auto;border-radius:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
 .card{background:#fff;border:1px solid #cfe0dc;border-radius:10px;padding:12px;margin-bottom:10px}
 .card span,.card b{display:block}
@@ -45,20 +42,8 @@ th,td{border:1px solid #cfe0dc;padding:7px;text-align:right}
 const SUPABASE_URL="https://wartfjrwwkdndqqvlyzk.supabase.co";
 const SUPABASE_KEY="sb_publishable_3co9GApU-GCapQoGG2-uMA_SgqsG7iy";
 const SHOP={name:"أولاد الشيخ",whatsapp:"201128672318",phones:["01128672318","01224779562","01154991980","01157461658"]};
-function setAppIcon(url){
-["icon","apple-touch-icon","shortcut icon"].forEach(rel=>{
-let link=document.querySelector('link[rel="'+rel+'"]');
-if(!link){link=document.createElement("link");link.rel=rel;document.head.append(link)}
-link.href=url;
-});
-const manifest={name:"أولاد الشيخ للأدوات الكهربائية",short_name:"أولاد الشيخ",start_url:location.href,display:"standalone",background_color:"#ffffff",theme_color:"#0f766e",icons:[{src:url,sizes:"192x192",type:"image/png",purpose:"any"},{src:url,sizes:"512x512",type:"image/png",purpose:"any"}]};
-let m=document.querySelector('link[rel="manifest"]');
-if(!m){m=document.createElement("link");m.rel="manifest";document.head.append(m)}
-m.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/json"}));
-}
 </script>
 <header>
-<img id="logo" alt="شعار أولاد الشيخ" hidden>
 <h1 id="shopName"></h1>
 <p>أدوات كهربائية، تأسيس وتشطيب شقق.</p>
 <p id="phones"></p>
@@ -99,12 +84,6 @@ m.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"applicatio
 <button class="ghost on" data-sub="goods">البضاعة</button>
 <button class="ghost" data-sub="accts">الكاشير والحسابات</button>
 <div id="goods">
-<div class="card">
-<b>شعار التطبيق وأيقونته</b>
-<input id="logoFile" type="file" accept="image/*">
-<button id="uploadLogo">رفع الشعار</button>
-<p id="logoMsg" role="status"></p>
-</div>
 <form id="addP" class="card">
 <b id="addTitle">إضافة بضاعة أو سابقة أعمال</b>
 <datalist id="categoryNames"></datalist>
@@ -231,8 +210,6 @@ $("search").oninput=drawProducts;
 async function loadProducts(){
 const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
 if(error){$("status").textContent="البضاعة مش ظاهرة دلوقتي، كلمنا على التليفون.";return}
-const logoRow=data.find(p=>p.name==="__شعار__");
-if(logoRow&&logoRow.image_url){$("logo").src=logoRow.image_url;$("logo").hidden=false;setAppIcon(logoRow.image_url)}
 products=data.filter(p=>p.name!=="__شعار__");
 $("status").textContent=products.length?"":"مفيش بضاعة دلوقتي.";
 if(cat&&!products.some(p=>p.category===cat))cat="";
@@ -346,21 +323,6 @@ const {error}=await db.storage.from("product-images").upload(path,file);
 if(error)throw error;
 return db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
-$("uploadLogo").onclick=async()=>{
-const file=$("logoFile").files[0];
-if(!file){$("logoMsg").textContent="اختار صورة الشعار الأول.";return}
-$("uploadLogo").disabled=true;
-try{
-$("logoMsg").textContent="بنرفع الشعار…";
-const url=await uploadImage(file);
-await db.from("products").delete().eq("name","__شعار__");
-const {error}=await db.from("products").insert({category:"__شعار__",name:"__شعار__",price:0,is_work:true,image_url:url});
-if(error)throw error;
-$("logoMsg").textContent="اترفع الشعار وبقى أيقونة التطبيق. امسح الأيقونة القديمة من الشاشة وضيف التطبيق من جديد.";
-loadProducts();
-}catch(err){$("logoMsg").textContent="الرفع ما نجحش، اتأكد إنك مسجل دخول."}
-$("uploadLogo").disabled=false;
-};
 $("addP").onsubmit=async e=>{
 e.preventDefault();const f=e.target.elements;
 $("addBtn").disabled=true;
