@@ -60,7 +60,21 @@ nav .ico{display:block;font-size:17px}
 .sheetItem{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
 .sheetItem button{padding:2px 12px}
 #printArea{display:none}
-@media print{body>*{display:none!important}#printArea{display:block!important;color:#000}}
+@page{size:A4;margin:12mm}
+@media print{
+body>*{display:none!important}
+body{padding:0;background:#fff}
+#printArea{display:block!important;width:100%;color:#000;font-family:Tahoma,sans-serif}
+#printArea h1{text-align:center;font-size:36px;margin:0 0 4px}
+#printArea .pSub{text-align:center;font-size:19px;margin-bottom:24px}
+#printArea .pInfo{font-size:23px;line-height:1.9;margin-bottom:18px}
+#printArea h3{font-size:24px;margin:22px 0 8px}
+#printArea table{width:100%;font-size:21px}
+#printArea th,#printArea td{border:2px solid #333;padding:13px 10px;text-align:center}
+#printArea th{background:#dce8fa}
+#printArea .pLine{font-size:22px;line-height:1.9}
+#printArea .pRemain{font-size:32px;font-weight:bold;text-align:center;border:3px solid #0b3d91;background:#eef4ff;padding:14px;margin-top:24px}
+}
 @media(max-width:560px){.toolbar{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -478,10 +492,32 @@ lines.push("إجمالي الآجل اللي على العميل: "+money(due(c)
 return lines.join("\n")}
 $("stmtWa").onclick=()=>{window.open("https://wa.me/"+waNumber(cur.phone)+"?text="+encodeURIComponent(statementText(cur)),"_blank")};
 $("stmtPdf").onclick=()=>{
-const area=$("printArea");area.replaceChildren();
-const pre=el("pre",statementText(cur));
-pre.style.font="16px/1.8 Tahoma,sans-serif";pre.style.whiteSpace="pre-wrap";
-area.append(el("h1","كشف حساب "+SHOP.name),pre);
+const c=cur,area=$("printArea");area.replaceChildren();
+area.append(el("h1","كشف حساب "+SHOP.name));
+area.append(el("div","أدوات كهربائية، تأسيس وتشطيب شقق","pSub"));
+const info=el("div","","pInfo");
+info.append(el("div","العميل: "+c.name),el("div","الهاتف: "+c.phone),
+el("div","تاريخ الكشف: "+new Date().toLocaleDateString("ar-EG")));
+area.append(info);
+[...(c.invoices||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at)).forEach(inv=>{
+area.append(el("h3","فاتورة "+inv.created_at.slice(0,10)));
+const items=invItems(inv);
+if(items.length){
+const table=el("table"),head=el("tr");
+["الصنف","العدد","السعر","الإجمالي"].forEach(h=>head.append(el("th",h)));
+table.append(head);
+items.forEach(it=>{const tr=el("tr");
+[it.name,it.qty,money(it.price),money(it.qty*it.price)].forEach(v=>tr.append(el("td",v)));
+table.append(tr)});
+area.append(table);
+}else if(inv.description)area.append(el("div",inv.description,"pLine"));
+area.append(el("div","إجمالي الفاتورة: "+money(inv.amount),"pLine"));
+area.append(el("div","المدفوع: "+money(invPaid(c,inv)),"pLine"));
+area.append(el("div",invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","pLine"));
+});
+area.append(el("div","إجمالي الفواتير: "+money(sum(c.invoices)),"pLine"));
+area.append(el("div","إجمالي المدفوع: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),"pLine"));
+area.append(el("div","المتبقي على العميل: "+money(due(c)),"pRemain"));
 window.print();
 };
 drawCart();loadProducts();checkSession();
