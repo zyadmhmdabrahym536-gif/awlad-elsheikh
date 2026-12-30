@@ -11,14 +11,14 @@ header .wrap{padding:0}.logo{width:64px;height:64px;margin:auto;background:#fff;
 h1{margin:6px 0 0;font-size:30px}.sub{opacity:.92;margin:2px 0}.phones a{color:#fff;text-decoration:none;font-weight:bold}
 button,.btn{font:inherit;background:var(--main);color:#fff;border:1px solid var(--main);border-radius:12px;padding:8px 15px;margin:3px;cursor:pointer;text-decoration:none;display:inline-block}
 button.ghost{background:#fff;color:var(--main)}button.on{background:var(--dark);color:#fff}button.red{background:var(--red);border-color:var(--red)}
-button.big{font-size:18px;padding:12px 18px;width:100%}input,select{font:inherit;padding:11px;border:1px solid #b6c7e0;border-radius:12px;width:100%;margin-bottom:8px;background:#fff}
+button.big,.btn.big{font-size:18px;padding:12px 18px;width:100%}input,select{font:inherit;padding:11px;border:1px solid #b6c7e0;border-radius:12px;width:100%;margin-bottom:8px;background:#fff}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.card span,.card b{display:block}.muted{color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin:12px 0}.product{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .product img{width:100%;height:170px;object-fit:cover;background:#e3ecfa}.product .info{padding:11px;display:flex;flex-direction:column;gap:2px;flex:1}
 .price{color:var(--main);font-size:19px;font-weight:bold}.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0}.chips button{white-space:nowrap;border-radius:999px}
 .toolbar{display:grid;grid-template-columns:2fr 1fr;gap:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
 .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}.stat b{font-size:26px;color:var(--main)}
-.thumb{width:90px;height:90px;object-fit:cover;border-radius:12px}.bigPreview{width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#e3ecfa;margin-bottom:8px}
+.thumb{width:90px;height:90px;object-fit:cover;border-radius:12px}
 .row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:5px;align-items:center}.due{color:var(--red);font-weight:bold}.ok{color:#0b6e4f;font-weight:bold}
 .bigNum{font-size:28px;font-weight:bold}table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid var(--line);padding:7px;text-align:right}
 [hidden]{display:none!important}nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px;z-index:20}
@@ -53,13 +53,7 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <input id="faultName" placeholder="اسمك">
 <input id="fault" placeholder="اكتب العطل (مثال: النور بيقطع في الصالة)">
 <button id="sendFault" class="big">ابعت العطل وموقعي واتساب</button><p id="faultMsg"></p>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<b>📷 أو صور العطل أو البضاعة وابعتها</b>
-<p>مش عارف اسم الحاجة؟ صورها بالكاميرا وابعت الصورة على واتساب وهنرد عليك بالسعر أو الحل.</p>
-<input id="photoNote" placeholder="اكتب تفاصيل الصورة (مثال: عايز زي دي بالظبط، أو دي بايظة)">
-<label>صور بالكاميرا أو اختار صورة<input id="photoFile" type="file" accept="image/*" capture="environment"></label>
-<img id="photoPreview" class="bigPreview" alt="" hidden>
-<button id="sendPhoto" class="big">ابعت الصورة واتساب</button><p id="photoMsg"></p>
+<a class="btn big" style="text-align:center;background:#25d366;border-color:#25d366" target="_blank" href="https://wa.me/201128672318?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%AC%D8%A7%D9%8A%20%D9%85%D9%86%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A3%D9%88%D9%84%D8%A7%D8%AF%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE">💬 كلمنا واتساب</a>
 </div></section>
 
 <section id="owner" hidden>
@@ -174,16 +168,6 @@ if(cat&&cat!=="__fav__"&&!products.some(p=>p.category===cat))cat="";
 $("productNames").replaceChildren(...products.filter(p=>!p.is_work).map(p=>{const o=el("option");o.value=p.name;return o}));
 $("categoryNames").replaceChildren(...[...new Set(products.map(p=>p.category))].map(c=>{const o=el("option");o.value=c;return o}));
 drawProducts();drawCart();drawOwnerList();drawOwnerCats()}
-$("photoFile").onchange=e=>{const f=e.target.files[0];if(!f){$("photoPreview").hidden=true;return}
-$("photoPreview").src=URL.createObjectURL(f);$("photoPreview").hidden=false;$("photoMsg").textContent=""};
-$("sendPhoto").onclick=async()=>{const file=$("photoFile").files[0];
-const name=$("faultName").value.trim(),note=$("photoNote").value.trim()||$("fault").value.trim();
-if(!file){$("photoMsg").textContent="صور بالكاميرا أو اختار صورة الأول.";return}
-const text="السلام عليكم"+(name?"، أنا "+name:"")+"، دي صورة من تطبيق "+SHOP.name+(note?"\n"+note:"")+"\nرابط التطبيق: "+location.href;
-if(navigator.canShare&&navigator.canShare({files:[file]})){$("photoMsg").textContent="اختار واتساب وبعدين اختار رقم المحل.";
-try{await navigator.share({files:[file],text,title:SHOP.name});$("photoMsg").textContent="تمام، الصورة اتبعتت."}catch(e){$("photoMsg").textContent=""}}
-else{$("photoMsg").textContent="موبايلك ما بيدعمش إرسال الصورة من هنا، هنفتح واتساب وابعت الصورة منه.";
-window.open("https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent(text),"_blank")}};
 $("sendFault").onclick=()=>{const fault=$("fault").value.trim(),name=$("faultName").value.trim();
 if(!fault){$("faultMsg").textContent="اكتب العطل الأول.";return}
 $("faultMsg").textContent="بنحدد موقعك… وافق على إذن الموقع.";
