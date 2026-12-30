@@ -2,20 +2,21 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0b2340">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أولاد الشيخ">
 <title>أولاد الشيخ للأدوات الكهربائية</title>
 <style>
-:root{--main:#0f766e;--dark:#0b4f4a;--bg:#eef5f3;--card:#fff;--text:#17302d;--muted:#6b7f7b;--line:#d7e6e2;--red:#b42318;--gold:#f59e0b}
+:root{--main:#0b3d91;--dark:#0b2340;--bg:#e9eef6;--card:#fff;--text:#12233d;--muted:#64748f;--line:#d3deee;--red:#b42318;--gold:#f59e0b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Tahoma,sans-serif;padding-bottom:78px}
 .wrap{max-width:980px;margin:auto;padding:14px}
-header{background:linear-gradient(135deg,var(--dark),var(--main));color:#fff;border-radius:0 0 24px 24px;padding:22px 14px 18px;box-shadow:0 8px 24px #0f766e33}
+header{background:linear-gradient(135deg,var(--dark),var(--main));color:#fff;border-radius:0 0 24px 24px;padding:22px 14px 18px;box-shadow:0 8px 24px #0b234033;text-align:center}
 header .wrap{padding:0}
-h1{margin:0;font-size:30px}
+.logo{width:64px;height:64px;margin:auto;background:#fff;color:var(--dark);border-radius:50%;font-size:38px;line-height:64px}
+h1{margin:6px 0 0;font-size:30px}
 .sub{opacity:.92;margin:2px 0}
 .phones a{color:#fff;text-decoration:none;font-weight:bold}
 button,.btn{font:inherit;background:var(--main);color:#fff;border:1px solid var(--main);border-radius:12px;padding:8px 15px;margin:3px;cursor:pointer;text-decoration:none;display:inline-block;transition:.15s}
@@ -25,13 +26,13 @@ button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
 button.red{background:var(--red);border-color:var(--red)}
 button.big{font-size:18px;padding:12px 18px;width:100%}
 button:disabled{opacity:.55}
-input,select{font:inherit;padding:11px;border:1px solid #b9d2cd;border-radius:12px;width:100%;margin-bottom:8px;background:#fff}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px #17302d0d}
+input,select{font:inherit;padding:11px;border:1px solid #b6c7e0;border-radius:12px;width:100%;margin-bottom:8px;background:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px #12233d0d}
 .card span,.card b{display:block}
 .muted{color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin:12px 0}
 .product{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.product img{width:100%;height:170px;object-fit:cover;background:#e2efec}
+.product img{width:100%;height:170px;object-fit:cover;background:#e3ecfa}
 .product .info{padding:11px;display:flex;flex-direction:column;gap:2px;flex:1}
 .price{color:var(--main);font-size:19px;font-weight:bold}
 .fav{position:absolute}
@@ -44,16 +45,16 @@ input,select{font:inherit;padding:11px;border:1px solid #b9d2cd;border-radius:12
 .thumb{width:90px;height:90px;object-fit:cover;border-radius:12px}
 .row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:5px;align-items:center}
 .due{color:var(--red);font-weight:bold}
-.ok{color:var(--main);font-weight:bold}
+.ok{color:#0b6e4f;font-weight:bold}
 .bigNum{font-size:28px;font-weight:bold}
 table{width:100%;border-collapse:collapse;background:#fff}
 th,td{border:1px solid var(--line);padding:7px;text-align:right}
 [hidden]{display:none!important}
-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -4px 18px #17302d14}
+nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -4px 18px #12233d14}
 nav button{background:none;border:0;color:var(--muted);font-size:14px;padding:4px 10px}
-nav button.on{background:#e6f4f1;color:var(--dark);border-radius:12px}
+nav button.on{background:#e3ecfa;color:var(--dark);border-radius:12px}
 nav .ico{display:block;font-size:21px}
-#toast{position:fixed;bottom:92px;right:50%;transform:translateX(50%);background:#17302d;color:#fff;padding:10px 18px;border-radius:999px;z-index:30;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+#toast{position:fixed;bottom:92px;right:50%;transform:translateX(50%);background:#0b2340;color:#fff;padding:10px 18px;border-radius:999px;z-index:30;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
 #toast.show{opacity:1}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important;color:#000}}
@@ -63,6 +64,7 @@ nav .ico{display:block;font-size:21px}
 <body>
 <div id="printArea"></div>
 <header><div class="wrap">
+<div class="logo">⚡</div>
 <h1 id="shopName"></h1>
 <p class="sub">أدوات كهربائية، تأسيس وتشطيب شقق.</p>
 <p class="phones" id="phones"></p>
