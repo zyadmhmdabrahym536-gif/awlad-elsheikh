@@ -47,7 +47,6 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <section id="shop"><div class="toolbar"><input id="search" placeholder="ابحث عن منتج أو قسم">
 <select id="sort"><option value="">ترتيب: الأحدث</option><option value="low">السعر: من الأقل</option><option value="high">السعر: من الأعلى</option><option value="name">الاسم</option></select></div>
 <div class="chips" id="cats"></div><p id="status" class="muted">بنحمّل البضاعة…</p><div id="products" class="grid"></div></section>
-
 <section id="faults" hidden><div class="card">
 <b>عندك عطل ومحتاج صنايعي؟</b><p>اكتب العطل، وهنبعت موقعك معاه على واتساب عشان نوصلّك بسرعة.</p>
 <input id="faultName" placeholder="اسمك">
@@ -55,7 +54,6 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <button id="sendFault" class="big">ابعت العطل وموقعي واتساب</button><p id="faultMsg"></p>
 <a class="btn big" style="text-align:center;background:#25d366;border-color:#25d366" target="_blank" href="https://wa.me/201128672318?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%AC%D8%A7%D9%8A%20%D9%85%D9%86%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A3%D9%88%D9%84%D8%A7%D8%AF%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE">💬 كلمنا واتساب</a>
 </div></section>
-
 <section id="owner" hidden>
 <form id="login" class="card"><b>تسجيل دخول صاحب المحل</b>
 <input id="em" type="email" placeholder="الإيميل" required><input id="pw" type="password" placeholder="كلمة السر" required>
@@ -319,7 +317,7 @@ lines.push("إجمالي الفاتورة: "+money(inv.amount),"المدفوع: 
 invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","")});
 lines.push("إجمالي الفواتير: "+money(sum(c.invoices)),
 "إجمالي المدفوع: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),
-"إجمالي الآجل: "+money(due(c)));return lines.join("\n")}
+"إجمالي الآجل: "+money(due(c)),"","للتحويل كاش: 01154991980 باسم محمد إبراهيم محمد");return lines.join("\n")}
 $("stmtWa").onclick=()=>window.open("https://wa.me/"+waNumber(cur.phone)+"?text="+encodeURIComponent(statementText(cur)),"_blank");
 $("stmtPdf").onclick=()=>{const c=cur,area=$("printArea");area.replaceChildren();
 area.append(el("h1","كشف حساب "+SHOP.name),el("div","أدوات كهربائية، تأسيس وتشطيب شقق","pSub"));
@@ -336,6 +334,7 @@ el("div","المدفوع: "+money(invPaid(c,inv)),"pLine"),
 el("div",invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","pLine"))});
 area.append(el("div","إجمالي الفواتير: "+money(sum(c.invoices)),"pLine"),
 el("div","إجمالي المدفوع: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),"pLine"),
-el("div","المتبقي على العميل: "+money(due(c)),"pRemain"));window.print()};
+el("div","المتبقي على العميل: "+money(due(c)),"pRemain"),
+el("div","للتحويل كاش: 01154991980 باسم محمد إبراهيم محمد","pLine"));window.print()};
 drawCart();loadProducts();checkSession();
 </script></body></html>
