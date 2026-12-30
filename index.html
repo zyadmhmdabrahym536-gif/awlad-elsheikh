@@ -68,15 +68,17 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <datalist id="categoryNames"></datalist>
 <input name="c" list="categoryNames" placeholder="القسم، اختار موجود أو اكتب قسم جديد" required>
 <input name="n" placeholder="الاسم" required><input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
+<input name="stock" type="number" min="0" step="any" placeholder="كمية المخزون (سيبها فاضية لو مش عايز تتابعها)">
 <label>صورة المنتج أو الشغل<input name="img" type="file" accept="image/*"></label>
 <img id="imgPreview" class="thumb" alt="" hidden>
 <label><input name="w" type="checkbox" style="width:auto"> دي سابقة أعمال</label>
 <button id="addBtn" class="big">إضافة</button><button type="button" id="cancelEdit" class="ghost" hidden>إلغاء التعديل</button></form>
-<input id="ownerSearch" placeholder="ابحث في بضاعتك للتعديل أو المسح"><div id="ownerList"></div><p id="gMsg"></p>
+<input id="ownerSearch" placeholder="ابحث في بضاعتك للتعديل أو المسح"><div id="lowStock"></div><div id="ownerList"></div><p id="gMsg"></p>
 <div class="card"><b>تعديل الأقسام وحذفها</b><div id="ownerCats"></div><p id="catMsg"></p></div></div>
 <div id="accts" hidden>
 <div class="card"><span>إجمالي الآجل اللي ليك بره</span><span class="bigNum due" id="totalDue">0 ج.م</span><span id="dueCount"></span>
 <button class="big" id="allStmtWa" style="background:#25d366;border-color:#25d366">كشف كل العملاء واتساب لصاحب المحل</button></div>
+<div class="card"><b>تقرير اليوم والشهر</b><div id="reportBox"></div></div>
 <form id="newC" class="card"><b>عميل جديد</b><input name="n" placeholder="الاسم" required>
 <input name="p" placeholder="رقم الهاتف" inputmode="tel" required><button class="big">+ إضافة عميل</button><p id="newCMsg"></p></form>
 <input id="q" placeholder="ابحث بالاسم أو الرقم">
@@ -84,6 +86,7 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <div id="customerList"></div>
 <div id="detail" class="card" hidden><h2 id="dName"></h2><p id="dPhone"></p>
 <a class="btn" id="callBtn">اتصال</a><a class="btn" id="waBtn" target="_blank">واتساب</a>
+<button id="remindBtn" style="background:#25d366;border-color:#25d366">تذكير بالآجل واتساب</button>
 <button id="delCustomer" class="red">مسح العميل</button>
 <span>إجمالي الآجل اللي على العميل</span><span class="bigNum" id="dDue"></span>
 <div><button class="big" id="newInvBtn">فاتورة جديدة</button>
@@ -153,6 +156,7 @@ const info=el("div","","info");info.append(el("b",p.name),el("span",p.category,"
 const fav=el("button",favs.has(p.id)?"⭐ في المفضلة":"☆ ضيف للمفضلة","ghost");
 fav.onclick=()=>{favs.has(p.id)?favs.delete(p.id):favs.add(p.id);saveFavs();drawProducts()};info.append(fav);
 if(!p.is_work){info.append(el("span",Number(p.price)?money(p.price):"السعر عند الطلب","price"));
+if(p.stock!==null&&p.stock!==undefined)info.append(el("span",Number(p.stock)<=0?"خلص من المحل، كلمنا نجيبهولك":"باقي منه قليل، الحق اطلبه",Number(p.stock)<=5?"due":"muted"));
 const qty=cart.get(p.id)||0;if(!qty){const b=el("button","أضف للقائمة");b.onclick=()=>setQty(p,1);info.append(b)}
 else{const minus=el("button","-");minus.onclick=()=>setQty(p,qty-1);const plus=el("button","+");plus.onclick=()=>setQty(p,qty+1);
 const cancel=el("button","إلغاء","red");cancel.onclick=()=>setQty(p,0);info.append(minus,el("span","العدد: "+qty),plus,cancel)}}
@@ -205,11 +209,13 @@ $("catMsg").textContent=error?"مسح القسم ما نجحش.":"اتمسح ق�
 d.append(input,btn,del);return d}))}
 $("ownerSearch").oninput=()=>drawOwnerList();
 function drawOwnerList(){const word=$("ownerSearch").value.trim();
+const low=products.filter(p=>!p.is_work&&p.stock!==null&&p.stock!==undefined&&Number(p.stock)<=5);
+$("lowStock").replaceChildren(...(low.length?[el("div","تنبيه مخزون، الأصناف دي قربت تخلص: "+low.map(p=>p.name+" (باقي "+p.stock+")").join("، "),"card due")]:[]));
 $("ownerList").replaceChildren(...products.filter(p=>!word||(p.name+" "+p.category).includes(word)).map(p=>{
 const d=el("div","","card");if(p.image_url){const im=el("img","","thumb");im.src=p.image_url;d.append(im)}
-d.append(el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")));
+d.append(el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")+(p.stock!==null&&p.stock!==undefined?" | المخزون: "+p.stock:"")));
 const edit=el("button","تعديل","ghost");edit.onclick=()=>{editId=p.id;editImageUrl=p.image_url||null;const f=$("addP").elements;
-f.c.value=p.category;f.n.value=p.name;f.p.value=p.price;f.w.checked=p.is_work;f.img.value="";
+f.c.value=p.category;f.n.value=p.name;f.p.value=p.price;f.stock.value=p.stock??"";f.w.checked=p.is_work;f.img.value="";
 if(editImageUrl){$("imgPreview").src=editImageUrl;$("imgPreview").hidden=false}else $("imgPreview").hidden=true;
 $("addTitle").textContent="تعديل: "+p.name;$("addBtn").textContent="حفظ التعديل";$("cancelEdit").hidden=false;
 $("addP").scrollIntoView({behavior:"smooth"})};
@@ -225,27 +231,53 @@ return db.storage.from("product-images").getPublicUrl(path).data.publicUrl}
 $("addP").onsubmit=async e=>{e.preventDefault();const f=e.target.elements;$("addBtn").disabled=true;
 try{let imageUrl=editImageUrl;if(f.img.files[0]){$("gMsg").textContent="بنرفع الصورة…";imageUrl=await uploadImage(f.img.files[0])}
 const row={category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked,image_url:imageUrl};
-const{error}=editId?await db.from("products").update(row).eq("id",editId):await db.from("products").insert(row);
-if(error)throw error;$("gMsg").textContent=editId?"اتعدل.":"اتضافت.";toast(editId?"اتحفظ التعديل":"اتضافت البضاعة");stopEdit();loadProducts()}
+if(f.stock.value!=="")row.stock=+f.stock.value;
+let{error}=editId?await db.from("products").update(row).eq("id",editId):await db.from("products").insert(row);
+if(error&&"stock" in row){delete row.stock;
+({error}=editId?await db.from("products").update(row).eq("id",editId):await db.from("products").insert(row));
+if(!error)$("gMsg").textContent="اتحفظت، بس المخزون ما اتحفظش، لسه ما ضفتش عمود المخزون في Supabase."}
+if(error)throw error;if(!$("gMsg").textContent.includes("المخزون"))$("gMsg").textContent=editId?"اتعدل.":"اتضافت.";
+toast(editId?"اتحفظ التعديل":"اتضافت البضاعة");stopEdit();loadProducts()}
 catch(err){$("gMsg").textContent="ما نجحتش، اتأكد إنك مسجل دخول."}$("addBtn").disabled=false};
 let customers=[],cur=null;const sum=l=>(l||[]).reduce((s,x)=>s+Number(x.amount),0);
 const invItems=inv=>Array.isArray(inv.items)?inv.items:(inv.items&&Array.isArray(inv.items.list)?inv.items.list:[]);
-function invPaid(c,inv){if(inv.items&&!Array.isArray(inv.items))return Number(inv.items.paid||0);
-return(c.payments||[]).filter(p=>String(p.invoice_id)===String(inv.id)).reduce((s,p)=>s+Number(p.amount),0)}
+function invPayList(c,inv){if(inv.items&&!Array.isArray(inv.items)&&Array.isArray(inv.items.payments))return inv.items.payments;
+const old=inv.items&&!Array.isArray(inv.items)?Number(inv.items.paid||0):
+(c.payments||[]).filter(p=>String(p.invoice_id)===String(inv.id)).reduce((s,p)=>s+Number(p.amount),0);
+return old>0?[{amount:old,date:null}]:[]}
+const invPaid=(c,inv)=>invPayList(c,inv).reduce((s,p)=>s+Number(p.amount),0);
+const payLines=(c,inv)=>invPayList(c,inv).map(p=>"دفعة "+money(p.amount)+(p.date?" بتاريخ "+p.date:" (مدفوعة قبل كده)"));
 const invDue=(c,inv)=>Math.round((Number(inv.amount)-invPaid(c,inv))*100)/100;
 const due=c=>Math.round((c.invoices||[]).reduce((s,inv)=>s+Math.max(invDue(c,inv),0),0)*100)/100;
 const waNumber=phone=>{let n=String(phone).replace(/\D/g,"");if(n.startsWith("0"))n="20"+n.slice(1);return n};
+const todayStr=()=>new Date().toLocaleDateString("en-CA");
+function drawReport(){const now=new Date();
+const inPeriod=(d,month)=>{const x=new Date(d);return month?x.getMonth()===now.getMonth()&&x.getFullYear()===now.getFullYear():x.toDateString()===now.toDateString()};
+const calc=month=>{let sales=0,collected=0,credit=0,count=0;
+customers.forEach(c=>(c.invoices||[]).forEach(inv=>{
+if(inPeriod(inv.created_at,month)){sales+=Number(inv.amount);credit+=Math.max(invDue(c,inv),0);count++}
+invPayList(c,inv).forEach(p=>{if(p.date&&inPeriod(p.date,month))collected+=Number(p.amount)})}));
+return{sales,collected,credit,count}};
+const t=calc(false),m=calc(true);
+$("reportBox").replaceChildren(
+el("span","النهاردة: فواتير "+t.count+" | مبيعات "+money(t.sales)+" | اتقبض كاش "+money(t.collected)+" | آجل طالع لسه بره "+money(t.credit)),
+el("span","الشهر ده: فواتير "+m.count+" | مبيعات "+money(m.sales)+" | اتقبض كاش "+money(m.collected)+" | آجل طالع لسه بره "+money(m.credit)),
+el("span","الكاش المتقبض بيتحسب من الدفعات اللي ليها تاريخ بس، الدفعات القديمة من قبل التعديل مش داخلة فيه.","muted"))}
 async function loadAccounts(){const{data,error}=await db.from("customers").select("*, invoices(*), payments(*)").order("created_at",{ascending:false});
 if(error){$("msg").textContent="تعذر تحميل الحسابات.";return}customers=data;
 const total=customers.reduce((s,c)=>s+Math.max(due(c),0),0);
 $("totalDue").textContent=money(total);$("stCustomers").textContent=customers.length;$("stDue").textContent=money(total);
-$("dueCount").textContent="عدد العملاء اللي عليهم فلوس: "+customers.filter(c=>due(c)>0).length;drawCustomers();
+$("dueCount").textContent="عدد العملاء اللي عليهم فلوس: "+customers.filter(c=>due(c)>0).length;drawCustomers();drawReport();
 if(cur){cur=customers.find(c=>c.id===cur.id);if(cur)openC(cur);else $("detail").hidden=true}}
+function remind(c){const text="السلام عليكم "+c.name+"، معاك "+SHOP.name+" للأدوات الكهربائية.\nحابين نفكر حضرتك إن المتبقي عليك "+money(due(c))+".\nتقدر تحول كاش على 01154991980 باسم محمد إبراهيم محمد، أو تشرفنا في المحل.\nشكرًا لحضرتك.";
+window.open("https://wa.me/"+waNumber(c.phone)+"?text="+encodeURIComponent(text),"_blank")}
 function drawCustomers(){const q=$("q").value.trim(),f=$("st").value;
 const shown=customers.filter(c=>(c.name+c.phone).includes(q)&&(!f||(f==="due")===(due(c)>0))).sort((a,b)=>due(b)-due(a));
 $("customerList").replaceChildren(...shown.map(c=>{const d=el("div","","card");
 d.append(el("b",c.name),el("span",c.phone),el("span",due(c)>0?"عليه "+money(due(c)):"خالص",due(c)>0?"due":"ok"));
-const b=el("button","فتح حسابه");b.onclick=()=>openC(c);d.append(b);return d}));
+const b=el("button","فتح حسابه");b.onclick=()=>openC(c);d.append(b);
+if(due(c)>0){const r=el("button","تذكير واتساب");r.style.background="#25d366";r.style.borderColor="#25d366";r.onclick=()=>remind(c);d.append(r)}
+return d}));
 if(!shown.length)$("customerList").append(el("p","مفيش عملاء بالبحث ده."))}
 $("q").oninput=$("st").onchange=drawCustomers;
 $("newC").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,name=f.n.value.trim(),phone=f.p.value.trim();
@@ -254,10 +286,19 @@ if(old){$("newCMsg").textContent="الرقم ده موجود باسم "+old.name
 const{data,error}=await db.from("customers").insert({name,phone}).select().single();
 if(error){$("newCMsg").textContent="الإضافة ما نجحتش.";return}
 $("newCMsg").textContent="";e.target.reset();cur={id:data.id};loadAccounts()};
+function invoiceText(c,inv){const lines=["فاتورة "+SHOP.name,"العميل: "+c.name,"الهاتف: "+c.phone,"تاريخ الفاتورة: "+inv.created_at.slice(0,10),""];
+const items=invItems(inv);
+if(items.length)items.forEach(it=>lines.push("- "+it.name+" × "+it.qty+" بسعر "+money(it.price)+" = "+money(it.qty*it.price)));
+else if(inv.description)lines.push("- "+inv.description);
+lines.push("إجمالي الفاتورة: "+money(inv.amount),"المدفوع: "+money(invPaid(c,inv)),...payLines(c,inv),
+invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة");
+if(invDue(c,inv)>0)lines.push("","للتحويل كاش: 01154991980 باسم محمد إبراهيم محمد");
+return lines.join("\n")}
 function openC(c){cur=c;$("detail").hidden=false;$("invForm").hidden=true;
 $("dName").textContent=c.name;$("dPhone").textContent=c.phone;$("callBtn").href="tel:"+c.phone;
 $("waBtn").href="https://wa.me/"+waNumber(c.phone);$("dDue").textContent=money(due(c));
 $("dDue").className="bigNum "+(due(c)>0?"due":"ok");$("delCustomer").textContent="مسح العميل";
+$("remindBtn").hidden=due(c)<=0;$("remindBtn").onclick=()=>remind(c);
 const invoices=[...(c.invoices||[])].sort((a,b)=>b.created_at.localeCompare(a.created_at));
 $("invoiceList").replaceChildren(...invoices.map(inv=>{const d=el("div","","card");
 d.append(el("b","فاتورة "+inv.created_at.slice(0,10)));const items=invItems(inv);
@@ -265,14 +306,19 @@ if(items.length){const table=el("table"),head=el("tr");
 ["الصنف","العدد","السعر","الإجمالي"].forEach(h=>head.append(el("th",h)));table.append(head);
 items.forEach(it=>{const tr=el("tr");[it.name,it.qty,money(it.price),money(it.qty*it.price)].forEach(v=>tr.append(el("td",v)));table.append(tr)});d.append(table)}
 else d.append(el("span",inv.description||""));
-d.append(el("span","إجمالي الفاتورة: "+money(inv.amount)),el("span","المدفوع: "+money(invPaid(c,inv))),
-el("span",invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة",invDue(c,inv)>0?"due":"ok"));
+d.append(el("span","إجمالي الفاتورة: "+money(inv.amount)),el("span","المدفوع: "+money(invPaid(c,inv))));
+payLines(c,inv).forEach(x=>d.append(el("span",x,"muted")));
+d.append(el("span",invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة",invDue(c,inv)>0?"due":"ok"));
+const sendInv=el("button","ابعت الفاتورة دي واتساب","ghost");
+sendInv.onclick=()=>window.open("https://wa.me/"+waNumber(c.phone)+"?text="+encodeURIComponent(invoiceText(c,inv)),"_blank");
+d.append(sendInv);
 if(invDue(c,inv)>0){const input=el("input");input.type="number";input.min="0.01";input.step="0.01";input.placeholder="دفع كام؟";
 const payBtn=el("button","تسجيل دفعة");payBtn.onclick=async()=>{const a=+input.value;
 if(!a||a<=0){$("msg").textContent="اكتب مبلغ الدفعة.";return}
 if(a>invDue(c,inv)){$("msg").textContent="الدفعة أكبر من المتبقي.";return}
-const{error}=await db.from("invoices").update({items:{list:items,paid:invPaid(c,inv)+a}}).eq("id",inv.id);
-$("msg").textContent=error?"الدفعة ما اتسجلتش.":"اتسجلت الدفعة.";if(!error)loadAccounts()};d.append(input,payBtn)}
+const payments=[...invPayList(c,inv),{amount:a,date:todayStr()}];
+const{error}=await db.from("invoices").update({items:{list:items,paid:invPaid(c,inv)+a,payments}}).eq("id",inv.id);
+$("msg").textContent=error?"الدفعة ما اتسجلتش.":"اتسجلت الدفعة بتاريخ النهاردة.";if(!error)loadAccounts()};d.append(input,payBtn)}
 const del=el("button","مسح الفاتورة","red");del.onclick=async()=>{
 if(del.textContent==="مسح الفاتورة"){del.textContent="تأكيد المسح";return}
 const{error}=await db.from("invoices").delete().eq("id",inv.id);
@@ -305,16 +351,19 @@ $("cashBtn").onclick=()=>{$("invForm").elements.paid.value=invoiceTotal();calcIn
 $("invForm").onsubmit=async e=>{e.preventDefault();const list=invoiceItems(),total=invoiceTotal();
 const paid=Math.min(+e.target.elements.paid.value||0,total);
 if(!list.length||total<=0){$("msg").textContent="اكتب صنف بسعره.";return}
-const{error}=await db.from("invoices").insert({customer_id:cur.id,description:list.map(it=>it.name+" × "+it.qty).join("، "),amount:total,items:{list,paid}});
+const payments=paid>0?[{amount:paid,date:todayStr()}]:[];
+const{error}=await db.from("invoices").insert({customer_id:cur.id,description:list.map(it=>it.name+" × "+it.qty).join("، "),amount:total,items:{list,paid,payments}});
 if(error){$("msg").textContent="الفاتورة ما اتسجلتش.";return}
+for(const it of list){const p=products.find(x=>x.name===it.name&&x.stock!==null&&x.stock!==undefined);
+if(p)await db.from("products").update({stock:Math.max(Number(p.stock)-it.qty,0)}).eq("id",p.id)}
 $("msg").textContent=paid>=total?"اتسجلت كاش وخالصة.":"اتسجلت، المتبقي آجل "+money(total-paid)+".";
-$("itemRows").replaceChildren();e.target.reset();e.target.elements.paid.value="0";loadAccounts()};
+$("itemRows").replaceChildren();e.target.reset();e.target.elements.paid.value="0";loadAccounts();loadProducts()};
 function statementText(c){const lines=["كشف حساب "+SHOP.name,"العميل: "+c.name,"الهاتف: "+c.phone,"إجمالي الآجل: "+money(due(c)),""];
 [...(c.invoices||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at)).forEach(inv=>{
 lines.push("فاتورة "+inv.created_at.slice(0,10));const items=invItems(inv);
 if(items.length)items.forEach(it=>lines.push("- "+it.name+" × "+it.qty+" بسعر "+money(it.price)+" = "+money(it.qty*it.price)));
 else if(inv.description)lines.push("- "+inv.description);
-lines.push("إجمالي الفاتورة: "+money(inv.amount),"المدفوع: "+money(invPaid(c,inv)),
+lines.push("إجمالي الفاتورة: "+money(inv.amount),"المدفوع: "+money(invPaid(c,inv)),...payLines(c,inv),
 invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","")});
 lines.push("إجمالي الفواتير: "+money(sum(c.invoices)),
 "إجمالي المدفوع: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),
@@ -331,7 +380,7 @@ if(!invoices.length)lines.push("مفيش فواتير للعميل ده.","");
 invoices.forEach(inv=>{lines.push("فاتورة "+inv.created_at.slice(0,10));const items=invItems(inv);
 if(items.length)items.forEach(it=>lines.push("- "+it.name+" × "+it.qty+" بسعر "+money(it.price)+" = "+money(it.qty*it.price)));
 else if(inv.description)lines.push("- "+inv.description);
-lines.push("إجمالي الفاتورة: "+money(inv.amount),"المدفوع: "+money(invPaid(c,inv)),
+lines.push("إجمالي الفاتورة: "+money(inv.amount),"المدفوع: "+money(invPaid(c,inv)),...payLines(c,inv),
 invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","")});
 lines.push("إجمالي فواتير "+c.name+": "+money(sum(c.invoices)),
 "إجمالي المدفوع منه: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),
@@ -352,8 +401,9 @@ if(items.length){const table=el("table"),head=el("tr");
 items.forEach(it=>{const tr=el("tr");[it.name,it.qty,money(it.price),money(it.qty*it.price)].forEach(v=>tr.append(el("td",v)));table.append(tr)});area.append(table)}
 else if(inv.description)area.append(el("div",inv.description,"pLine"));
 area.append(el("div","إجمالي الفاتورة: "+money(inv.amount),"pLine"),
-el("div","المدفوع: "+money(invPaid(c,inv)),"pLine"),
-el("div",invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","pLine"))});
+el("div","المدفوع: "+money(invPaid(c,inv)),"pLine"));
+payLines(c,inv).forEach(x=>area.append(el("div",x,"pLine")));
+area.append(el("div",invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","pLine"))});
 area.append(el("div","إجمالي الفواتير: "+money(sum(c.invoices)),"pLine"),
 el("div","إجمالي المدفوع: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),"pLine"),
 el("div","المتبقي على العميل: "+money(due(c)),"pRemain"),
