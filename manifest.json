@@ -1,14 +1,14 @@
 {
-  "name": "أولاد الشيخ للأدوات الكهربائية",
+  "name": "أولاد الشيخ",
   "short_name": "أولاد الشيخ",
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0f766e",
+  "background_color": "#0b1e3a",
+  "theme_color": "#0b1e3a",
   "icons": [
     {
-      "src": "https://github.com/zyadmhmdabrahym536-gif.png?size=512",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
