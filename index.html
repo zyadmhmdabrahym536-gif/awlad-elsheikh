@@ -75,7 +75,8 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <input id="ownerSearch" placeholder="ابحث في بضاعتك للتعديل أو المسح"><div id="ownerList"></div><p id="gMsg"></p>
 <div class="card"><b>تعديل الأقسام وحذفها</b><div id="ownerCats"></div><p id="catMsg"></p></div></div>
 <div id="accts" hidden>
-<div class="card"><span>إجمالي الآجل اللي ليك بره</span><span class="bigNum due" id="totalDue">0 ج.م</span><span id="dueCount"></span></div>
+<div class="card"><span>إجمالي الآجل اللي ليك بره</span><span class="bigNum due" id="totalDue">0 ج.م</span><span id="dueCount"></span>
+<button class="big" id="allStmtWa" style="background:#25d366;border-color:#25d366">كشف كل العملاء واتساب لصاحب المحل</button></div>
 <form id="newC" class="card"><b>عميل جديد</b><input name="n" placeholder="الاسم" required>
 <input name="p" placeholder="رقم الهاتف" inputmode="tel" required><button class="big">+ إضافة عميل</button><p id="newCMsg"></p></form>
 <input id="q" placeholder="ابحث بالاسم أو الرقم">
@@ -319,6 +320,27 @@ lines.push("إجمالي الفواتير: "+money(sum(c.invoices)),
 "إجمالي المدفوع: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),
 "إجمالي الآجل: "+money(due(c)),"","للتحويل كاش: 01154991980 باسم محمد إبراهيم محمد");return lines.join("\n")}
 $("stmtWa").onclick=()=>window.open("https://wa.me/"+waNumber(cur.phone)+"?text="+encodeURIComponent(statementText(cur)),"_blank");
+$("allStmtWa").onclick=()=>{if(!customers.length){toast("مفيش عملاء لسه");return}
+const lines=["كشف حساب كل العملاء "+SHOP.name,"تاريخ الكشف: "+new Date().toLocaleDateString("ar-EG"),
+"عدد العملاء: "+customers.length,"عدد اللي عليهم فلوس: "+customers.filter(c=>due(c)>0).length,""];
+[...customers].sort((a,b)=>due(b)-due(a)).forEach(c=>{
+lines.push("——————————","العميل: "+c.name,"الهاتف: "+c.phone,
+due(c)>0?"إجمالي الآجل اللي عليه: "+money(due(c)):"العميل ده خالص","");
+const invoices=[...(c.invoices||[])].sort((a,b)=>a.created_at.localeCompare(b.created_at));
+if(!invoices.length)lines.push("مفيش فواتير للعميل ده.","");
+invoices.forEach(inv=>{lines.push("فاتورة "+inv.created_at.slice(0,10));const items=invItems(inv);
+if(items.length)items.forEach(it=>lines.push("- "+it.name+" × "+it.qty+" بسعر "+money(it.price)+" = "+money(it.qty*it.price)));
+else if(inv.description)lines.push("- "+inv.description);
+lines.push("إجمالي الفاتورة: "+money(inv.amount),"المدفوع: "+money(invPaid(c,inv)),
+invDue(c,inv)>0?"المتبقي آجل: "+money(invDue(c,inv)):"الفاتورة دي خالصة","")});
+lines.push("إجمالي فواتير "+c.name+": "+money(sum(c.invoices)),
+"إجمالي المدفوع منه: "+money((c.invoices||[]).reduce((s,inv)=>s+invPaid(c,inv),0)),
+"إجمالي الآجل اللي عليه: "+money(due(c)),"")});
+lines.push("——————————","الإجمالي العام لكل العملاء:",
+"إجمالي كل الفواتير: "+money(customers.reduce((s,c)=>s+sum(c.invoices),0)),
+"إجمالي كل المدفوع: "+money(customers.reduce((s,c)=>s+(c.invoices||[]).reduce((x,inv)=>x+invPaid(c,inv),0),0)),
+"إجمالي الآجل اللي بره: "+money(customers.reduce((s,c)=>s+due(c),0)));
+window.open("https://wa.me/201154991980?text="+encodeURIComponent(lines.join("\n")),"_blank")};
 $("stmtPdf").onclick=()=>{const c=cur,area=$("printArea");area.replaceChildren();
 area.append(el("h1","كشف حساب "+SHOP.name),el("div","أدوات كهربائية، تأسيس وتشطيب شقق","pSub"));
 const info=el("div","","pInfo");info.append(el("div","العميل: "+c.name),el("div","الهاتف: "+c.phone),
