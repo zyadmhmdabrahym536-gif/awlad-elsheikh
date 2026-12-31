@@ -77,7 +77,7 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <div class="card"><b>تعديل الأقسام وحذفها</b><div id="ownerCats"></div><p id="catMsg"></p></div></div>
 <div id="wholesale" hidden>
 <div class="card"><b>بضاعة جاية لي، خاصة بيا</b>
-<span class="muted">دي خانتي الخاصة، بحفظ فيها البضاعة اللي جاية لي وسعرها الأساسي عشان أرجعلها.</span>
+<span class="muted">دي خانتي الخاصة، أنا اللي بضيف فيها البضاعة براحتي وبحفظ سعرها الأساسي عشان أرجعلها. بضاعة المحل مش بتظهر هنا.</span>
 <div id="privSummary"></div></div>
 <form id="privForm" class="card"><b id="privTitle">إضافة بضاعة جاية لي</b>
 <input name="n" placeholder="اسم الصنف" required><div id="privDup"></div>
@@ -90,11 +90,7 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <button type="button" id="privCancel" class="ghost" hidden>إلغاء التعديل</button></form>
 <input id="privSearch" placeholder="ابحث في البضاعة اللي جاية لي">
 <select id="privFilter"><option value="">كلها</option><option value="notshop">اللي لسه مش موجودة في المحل</option><option value="inshop">اللي بقت موجودة في المحل</option></select>
-<p id="privMsg"></p><div id="privList"></div>
-<div class="card"><b>بضاعة المحل المعروضة للزبون</b><div id="costSummary"></div></div>
-<input id="costSearch" placeholder="ابحث عن صنف بالاسم أو القسم">
-<select id="costFilter"><option value="">كل الأصناف</option><option value="nocost">اللي لسه ما سجلتش سعر جملتها</option><option value="low">اللي قربت تخلص</option></select>
-<p id="costMsg"></p><div id="costList"></div></div>
+<p id="privMsg"></p><div id="privList"></div></div>
 <div id="accts" hidden>
 <div class="card"><span>إجمالي الآجل اللي ليك بره</span><span class="bigNum due" id="totalDue">0 ج.م</span><span id="dueCount"></span>
 <button class="big" id="allStmtWa" style="background:#25d366;border-color:#25d366">كشف كل العملاء واتساب لصاحب المحل</button></div>
@@ -201,7 +197,7 @@ $("stProducts").textContent=products.length;$("stCats").textContent=new Set(prod
 if(cat&&cat!=="__fav__"&&!products.some(p=>p.category===cat))cat="";
 $("productNames").replaceChildren(...products.filter(p=>!p.is_work).map(p=>{const o=el("option");o.value=p.name;return o}));
 $("categoryNames").replaceChildren(...[...new Set(products.map(p=>p.category))].map(c=>{const o=el("option");o.value=c;return o}));
-drawProducts();drawCart();drawOwnerList();drawOwnerCats();drawWholesale();drawPrivate()}
+drawProducts();drawCart();drawOwnerList();drawOwnerCats();drawPrivate()}
 $("sendFault").onclick=()=>{const fault=$("fault").value.trim(),name=$("faultName").value.trim();
 if(!fault){$("faultMsg").textContent="اكتب العطل الأول.";return}
 $("faultMsg").textContent="بنحدد موقعك… وافق على إذن الموقع.";
@@ -275,7 +271,7 @@ $("gMsg").textContent=error?"المسح ما نجحش.":"اتمسح.";if(editId=
 d.append(edit,del);return d}))}
 let priv=[],privEdit=null,privDupConfirm=false;
 async function loadPrivate(){const{data,error}=await db.from("private_items").select("*").order("cost_at",{ascending:false});
-if(error){$("privMsg").textContent="مخزونك الخاص مش ظاهر، اتأكد إنك عملت خطوة Supabase بتاعته.";return}
+if(error){$("privMsg").textContent="خانتي الخاصة مش ظاهرة، اتأكد إنك عملت خطوة Supabase بتاعتها.";return}
 priv=data;drawPrivate()}
 function drawPrivate(){const total=priv.reduce((s,p)=>s+(Number(p.cost)||0)*(Number(p.qty)||0),0);
 const notShop=priv.filter(p=>!p.in_shop).length;
@@ -335,40 +331,8 @@ cost:f.cost.value===""?null:+f.cost.value,sell:f.sell.value===""?null:+f.sell.va
 $("privBtn").disabled=true;
 const{error}=privEdit?await db.from("private_items").update(row).eq("id",privEdit):await db.from("private_items").insert(row);
 $("privBtn").disabled=false;
-$("privMsg").textContent=error?"ما اتحفظتش، اتأكد إنك عملت خطوة Supabase بتاعة المخزون الخاص.":"اتحفظت في خانتي الخاصة.";
+$("privMsg").textContent=error?"ما اتحفظتش، اتأكد إنك عملت خطوة Supabase بتاعة خانتي الخاصة.":"اتحفظت في خانتي الخاصة.";
 if(!error){toast("اتحفظت");stopPrivEdit();loadPrivate()}};
-$("costSearch").oninput=$("costFilter").onchange=()=>drawWholesale();
-function drawWholesale(){const items=products.filter(p=>!p.is_work);
-const totalCost=items.reduce((s,p)=>s+(Number(p.cost)||0)*(Number(p.stock)||0),0);
-const totalSell=items.reduce((s,p)=>s+(Number(p.price)||0)*(Number(p.stock)||0),0);
-const noCost=items.filter(p=>p.cost==null).length;
-$("costSummary").replaceChildren(
-el("span","قيمة بضاعة المحل بسعر الجملة: "+money(totalCost)),
-el("span","قيمتها لو اتباعت كلها بسعر البيع: "+money(totalSell)),
-el("span","أصناف لسه ما سجلتش سعر جملتها: "+noCost,noCost?"due":"ok"));
-const word=$("costSearch").value.trim(),f=$("costFilter").value;
-const shown=items.filter(p=>(!word||(p.name+" "+p.category).includes(word))&&
-(!f||(f==="nocost"?p.cost==null:p.stock!=null&&Number(p.stock)<=5)));
-$("costList").replaceChildren(...shown.map(p=>{const d=el("div","","card");
-if(p.image_url){const im=el("img","","thumb");im.src=p.image_url;d.append(im)}
-d.append(el("b",p.name),el("span",p.category,"muted"),
-el("span","سعر البيع: "+(Number(p.price)?money(p.price):"عند الطلب")),
-el("span",p.cost!=null?"سعر الجملة: "+money(p.cost):"سعر الجملة: لسه ما اتسجلش",p.cost!=null?"":"due"));
-if(p.cost!=null&&Number(p.price))d.append(el("span","مكسبك في الحتة: "+money(Number(p.price)-Number(p.cost)),Number(p.price)>Number(p.cost)?"ok":"due"));
-d.append(el("span","الكمية اللي عندك: "+(p.stock??"مش متسجلة"),p.stock!=null&&Number(p.stock)<=5?"due":""));
-if(p.cost!=null&&p.stock!=null)d.append(el("span","قيمة اللي عندك منه بسعر الجملة: "+money(Number(p.cost)*Number(p.stock))));
-d.append(el("span",p.cost_at?"سعر الجملة ده من يوم "+fmtDT(p.cost_at)+"، يعني شاريها بقالي "+ago(p.cost_at):"لسه ما سجلتش سعر جملته","muted"));
-const qty=el("input");qty.type="number";qty.min="0";qty.step="any";qty.placeholder="الكمية اللي عندك";qty.value=p.stock??"";
-const cost=el("input");cost.type="number";cost.min="0";cost.step="0.01";cost.placeholder="سعر الجملة اللي جاي عليك";cost.value=p.cost??"";
-const save=el("button","حفظ الكمية وسعر الجملة","big");
-save.onclick=async()=>{save.disabled=true;
-const row={stock:qty.value===""?null:+qty.value,cost:cost.value===""?null:+cost.value,
-cost_at:Number(cost.value)!==Number(p.cost)?new Date().toISOString():p.cost_at};
-const{error}=await db.from("products").update(row).eq("id",p.id);save.disabled=false;
-$("costMsg").textContent=error?"ما اتحفظش.":"اتحفظ "+p.name+".";
-if(!error){toast("اتحفظ");loadProducts()}};
-d.append(el("label","الكمية"),qty,el("label","سعر الجملة"),cost,save);return d}));
-if(items.length&&!shown.length)$("costList").append(el("p","مفيش صنف بالبحث ده."))}
 async function uploadImage(file){const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
 const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
 const{error}=await db.storage.from("product-images").upload(path,file);if(error)throw error;
@@ -529,8 +493,7 @@ lines.push("إجمالي الفواتير: "+money(sum(c.invoices)),
 $("stmtWa").onclick=()=>window.open("https://wa.me/"+waNumber(cur.phone)+"?text="+encodeURIComponent(statementText(cur)),"_blank");
 $("allStmtWa").onclick=()=>{if(!customers.length){toast("مفيش عملاء لسه");return}
 const lines=["كشف حساب كل العملاء "+SHOP.name,"تاريخ الكشف: "+fmtDT(nowISO()),""];
-[...customers].sort((a,b)=>due(b)-due(a)).forEach(c=>{
-lines.push("——————————",statementText(c),"")});
+[...customers].sort((a,b)=>due(b)-due(a)).forEach(c=>{lines.push("——————————",statementText(c),"")});
 lines.push("إجمالي الآجل اللي بره: "+money(customers.reduce((s,c)=>s+due(c),0)));
 window.open("https://wa.me/201154991980?text="+encodeURIComponent(lines.join("\n")),"_blank")};
 $("stmtPdf").onclick=()=>{const c=cur,area=$("printArea");area.replaceChildren();
