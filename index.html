@@ -68,7 +68,9 @@ nav .ico{display:block;font-size:17px}#toast{position:fixed;bottom:76px;right:50
 <div id="goods"><form id="addP" class="card"><b id="addTitle">إضافة بضاعة أو سابقة أعمال</b>
 <datalist id="categoryNames"></datalist>
 <input name="c" list="categoryNames" placeholder="القسم، اختار موجود أو اكتب قسم جديد" required>
-<input name="n" placeholder="الاسم" required><input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
+<div id="catHint"></div>
+<input name="n" placeholder="الاسم" required><div id="dupHint"></div>
+<input name="p" type="number" min="0" step="0.01" placeholder="السعر (0 = عند الطلب)">
 <input name="stock" type="number" min="0" step="any" placeholder="كمية المخزون (سيبها فاضية لو مش عايز تتابعها)">
 <label>صورة المنتج أو الشغل<input name="img" type="file" accept="image/*"></label>
 <img id="imgPreview" class="thumb" alt="" hidden>
@@ -194,8 +196,33 @@ $("logout").onclick=async()=>{await db.auth.signOut();checkSession()};
 document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{
 document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("on",x===b));
 ["goods","wholesale","accts"].forEach(id=>$(id).hidden=b.dataset.sub!==id)});
-let editId=null,editImageUrl=null;
-function stopEdit(){editId=null;editImageUrl=null;$("addP").reset();$("imgPreview").hidden=true;
+let editId=null,editImageUrl=null,dupConfirm=false;
+const norm=s=>String(s||"").trim().replace(/\s+/g," ").replace(/[إأآا]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").toLowerCase();
+const dupOf=name=>products.find(p=>p.id!==editId&&norm(p.name)===norm(name));
+function checkDup(){const f=$("addP").elements;
+const cVal=f.c.value.trim(),cats=[...new Set(products.map(p=>p.category))];
+const existCat=cats.find(c=>norm(c)===norm(cVal));
+$("catHint").replaceChildren(...(!cVal?[]:[el("span",existCat?
+"القسم ده موجود: "+existCat+"، وفيه "+products.filter(p=>p.category===existCat).length+" صنف":
+"ده قسم جديد هيتضاف: "+cVal,existCat?"ok":"due")]));
+const nVal=f.n.value.trim(),dup=nVal?dupOf(nVal):null;
+const near=!dup&&nVal.length>=3?products.filter(p=>p.id!==editId&&(norm(p.name).includes(norm(nVal))||norm(nVal).includes(norm(p.name)))).slice(0,3):[];
+if(dup){const d=el("div","","card due");
+d.append(el("b","خلي بالك، الصنف ده موجود أصلًا: "+dup.name),
+el("span","القسم: "+dup.category+" | السعر: "+(Number(dup.price)?money(dup.price):"عند الطلب")+" | المخزون: "+(dup.stock??"مش متسجل")));
+const b=el("button","تعديل الموجود بدل الإضافة","ghost");b.type="button";b.onclick=()=>startEdit(dup);
+d.append(b);$("dupHint").replaceChildren(d)}
+else if(near.length)$("dupHint").replaceChildren(el("span","فيه أصناف قريبة من الاسم ده: "+near.map(p=>p.name).join("، "),"due"));
+else $("dupHint").replaceChildren()}
+$("addP").elements.c.oninput=checkDup;
+$("addP").elements.n.oninput=()=>{dupConfirm=false;if(!editId)$("addBtn").textContent="إضافة";checkDup()};
+function startEdit(p){editId=p.id;editImageUrl=p.image_url||null;dupConfirm=false;const f=$("addP").elements;
+f.c.value=p.category;f.n.value=p.name;f.p.value=p.price;f.stock.value=p.stock??"";f.w.checked=p.is_work;f.img.value="";
+if(editImageUrl){$("imgPreview").src=editImageUrl;$("imgPreview").hidden=false}else $("imgPreview").hidden=true;
+$("addTitle").textContent="تعديل: "+p.name;$("addBtn").textContent="حفظ التعديل";$("cancelEdit").hidden=false;
+checkDup();$("addP").scrollIntoView({behavior:"smooth"})}
+function stopEdit(){editId=null;editImageUrl=null;dupConfirm=false;$("addP").reset();$("imgPreview").hidden=true;
+$("catHint").replaceChildren();$("dupHint").replaceChildren();
 $("addTitle").textContent="إضافة بضاعة أو سابقة أعمال";$("addBtn").textContent="إضافة";$("cancelEdit").hidden=true}
 $("cancelEdit").onclick=stopEdit;
 $("addP").elements.img.onchange=e=>{const f=e.target.files[0];if(!f)return;
@@ -206,6 +233,8 @@ $("ownerCats").replaceChildren(...cats.map(oldName=>{const count=products.filter
 const d=el("div","","card");d.append(el("b",oldName),el("span","عدد الأصناف: "+count));
 const input=el("input");input.value=oldName;const btn=el("button","تغيير اسم القسم");
 btn.onclick=async()=>{const n=input.value.trim();if(!n||n===oldName){$("catMsg").textContent="اكتب اسم جديد مختلف.";return}
+const clash=cats.find(c=>c!==oldName&&norm(c)===norm(n));
+if(clash){$("catMsg").textContent="فيه قسم موجود بنفس الاسم: "+clash;return}
 btn.disabled=true;const{error}=await db.from("products").update({category:n}).eq("category",oldName);btn.disabled=false;
 $("catMsg").textContent=error?"التغيير ما نجحش.":"اتغير القسم إلى "+n+".";if(!error){if(cat===oldName)cat=n;loadProducts()}};
 const del=el("button","مسح القسم","red");del.onclick=async()=>{
@@ -220,11 +249,7 @@ $("lowStock").replaceChildren(...(low.length?[el("div","تنبيه مخزون، 
 $("ownerList").replaceChildren(...products.filter(p=>!word||(p.name+" "+p.category).includes(word)).map(p=>{
 const d=el("div","","card");if(p.image_url){const im=el("img","","thumb");im.src=p.image_url;d.append(im)}
 d.append(el("div",p.name+" | "+p.category+" | "+(Number(p.price)?money(p.price):"عند الطلب")+(p.is_work?" | سابقة أعمال":"")+(p.stock!==null&&p.stock!==undefined?" | المخزون: "+p.stock:"")));
-const edit=el("button","تعديل","ghost");edit.onclick=()=>{editId=p.id;editImageUrl=p.image_url||null;const f=$("addP").elements;
-f.c.value=p.category;f.n.value=p.name;f.p.value=p.price;f.stock.value=p.stock??"";f.w.checked=p.is_work;f.img.value="";
-if(editImageUrl){$("imgPreview").src=editImageUrl;$("imgPreview").hidden=false}else $("imgPreview").hidden=true;
-$("addTitle").textContent="تعديل: "+p.name;$("addBtn").textContent="حفظ التعديل";$("cancelEdit").hidden=false;
-$("addP").scrollIntoView({behavior:"smooth"})};
+const edit=el("button","تعديل","ghost");edit.onclick=()=>startEdit(p);
 const del=el("button","امسح","red");del.onclick=async()=>{
 if(del.textContent==="امسح"){del.textContent="تأكيد المسح";return}
 const{error}=await db.from("products").delete().eq("id",p.id);
@@ -265,9 +290,15 @@ async function uploadImage(file){const ext=(file.name.split(".").pop()||"jpg").t
 const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
 const{error}=await db.storage.from("product-images").upload(path,file);if(error)throw error;
 return db.storage.from("product-images").getPublicUrl(path).data.publicUrl}
-$("addP").onsubmit=async e=>{e.preventDefault();const f=e.target.elements;$("addBtn").disabled=true;
+$("addP").onsubmit=async e=>{e.preventDefault();const f=e.target.elements;
+const dup=!editId?dupOf(f.n.value):null;
+if(dup&&!dupConfirm){dupConfirm=true;$("addBtn").textContent="متأكد؟ دوس تاني للإضافة رغم التكرار";
+$("gMsg").textContent="الصنف ده موجود أصلًا: "+dup.name+" في قسم "+dup.category+". لو قاصد تضيفه تاني دوس الزرار تاني، أو دوس تعديل الموجود فوق.";
+checkDup();return}
+$("addBtn").disabled=true;
 try{let imageUrl=editImageUrl;if(f.img.files[0]){$("gMsg").textContent="بنرفع الصورة…";imageUrl=await uploadImage(f.img.files[0])}
-const row={category:f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked,image_url:imageUrl};
+const existCat=[...new Set(products.map(p=>p.category))].find(c=>norm(c)===norm(f.c.value));
+const row={category:existCat||f.c.value.trim(),name:f.n.value.trim(),price:+f.p.value||0,is_work:f.w.checked,image_url:imageUrl};
 if(f.stock.value!=="")row.stock=+f.stock.value;
 let{error}=editId?await db.from("products").update(row).eq("id",editId):await db.from("products").insert(row);
 if(error&&"stock" in row){delete row.stock;
